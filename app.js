@@ -11,6 +11,7 @@ const DEF={v:3,done:{},side:{},plan:{},rev:{},found:{},req:{},cheat:{},chOpen:{}
 let S=JSON.parse(JSON.stringify(DEF));
 function load(d){const b=JSON.parse(JSON.stringify(DEF));if(d&&typeof d==='object')for(const k in b){if(d[k]!==undefined&&typeof d[k]===typeof b[k])b[k]=JSON.parse(JSON.stringify(d[k]))}S=b}
 try{load(JSON.parse(localStorage.getItem('leonida_state')||'null'))}catch(e){}
+window.LEO_SEED={"done":{"0.0":1,"0.1":1,"0.10":1,"0.11":1,"0.12":1,"0.13":1,"0.14":1,"0.15":1,"0.16":1,"0.17":1,"0.18":1,"0.19":1,"0.2":1,"0.20":1,"0.21":1,"0.3":1,"0.4":1,"0.5":1,"0.6":1,"0.7":1,"0.8":1,"0.9":1,"1.0":1,"1.1":1,"1.10":1,"1.2":1,"1.3":1,"1.4":1,"1.5":1,"1.6":1,"1.7":1,"1.8":1,"1.9":1,"2.0":1,"2.1":1,"2.2":1},"side":{"bret":true,"kenton":true,"kirk":true,"missing":true,"papa":true,"bayside":true,"kyle":true},"plat":"ps"};
 /* progressi portati dal vecchio diario (una volta sola, solo se qui non c'è ancora niente) */
 try{if(!Object.keys(S.done).length&&!localStorage.getItem('leonida_seeded')){const o={"done":{"0.0":1,"0.1":1,"0.10":1,"0.11":1,"0.12":1,"0.13":1,"0.14":1,"0.15":1,"0.16":1,"0.17":1,"0.18":1,"0.19":1,"0.2":1,"0.20":1,"0.21":1,"0.3":1,"0.4":1,"0.5":1,"0.6":1,"0.7":1,"0.8":1,"0.9":1,"1.0":1,"1.1":1,"1.10":1,"1.2":1,"1.3":1,"1.4":1,"1.5":1,"1.6":1,"1.7":1,"1.8":1,"1.9":1,"2.0":1,"2.1":1,"2.2":1},"side":{"bret":true,"kenton":true,"kirk":true,"missing":true,"papa":true,"bayside":true,"kyle":true},"plat":"ps"};Object.assign(S.done,o.done);Object.assign(S.side,o.side);S.plat=o.plat;S.t=Date.now();localStorage.setItem('leonida_seeded','1');localStorage.setItem('leonida_state',JSON.stringify(S))}}catch(e){}
 let saveT=null;
@@ -109,6 +110,8 @@ const nextPNR=()=>Object.keys(PNR).sort((a,b)=>a.localeCompare(b,undefined,{nume
 
 /* missioni extra, segreti e bottino in un unico elenco */
 const CATS=[...XCAT.filter(c=>c.k!=='attivita'),{k:'bottino',n:'Bottino',d:'Orologi di lusso, armi d’oro e casseforti con il loro codice.'},XCAT.find(c=>c.k==='attivita')];
+const CATIC={storie:'<path d="M5 5h14v10H9l-4 4z"/>',lavori:'<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6h6v2"/>',commissioni:'<path d="M6 8h12l-1 11H7z"/><path d="M9 8a3 3 0 0 1 6 0"/>',segreti:'<circle cx="9" cy="12" r="3.5"/><path d="M12.5 12H20M17 12v3"/>',bottino:'<path d="M7 5h10l3 5-8 9-8-9z"/><path d="M4 10h16"/>',attivita:'<path d="M6 20V5M6 5h11l-2 3.5 2 3.5H6"/>'};
+const catIc=(k,sz=14)=>`<svg class="cic" width="${sz}" height="${sz}" viewBox="0 0 24 24" style="color:${CATCOL[k]}">${CATIC[k]||''}</svg>`;
 const CATCOL={storie:'#d9603f',lavori:'#0f7c86',commissioni:'#7d6bb3',segreti:'#e2627f',bottino:'#a8791f',attivita:'#3f8a5a'};
 const ITEMS=SIDE.map(s=>Object.assign({},s));
 BOOSTS.forEach((b,i)=>{if(ITEMS.some(s=>s.boost===i))return;const q=QP.find(z=>z.b===i);ITEMS.push({id:'boost'+i,c:'segreti',g:'Potenziamento · '+b.stat,ch:0,boost:i,n:b.t,at:b.where,pl:q?q.t.split(':')[0]:''})});
@@ -155,17 +158,19 @@ function renderAll(){render(cur);if(cur==='mappa'){renderBar();drawMap()}}
 /* ---------- righe ---------- */
 function itemRow(s,opt={}){const st=state(s),v=veiled(s);
  const mapBtn=opt.map&&pinsFor(s).length&&st!=='locked'?`<button class="act" data-a="imap" data-id="${s.id}">Mappa</button>`:'';
- return`<div class="row ${st==='done'?'done':''}"><button class="chk ${st==='done'?'on':S.plan[s.id]?'plan':''}" data-a="idone" data-id="${s.id}" aria-label="Fatta"></button><div class="main" data-a="iopen" data-id="${s.id}"><div class="t ${v?'veil':''}">${v?'Missione futura':esc(s.n)}</div><div class="s ${st==='risk'?'risk':''}">${opt.cat?`<i class="dot" style="background:${CATCOL[s.c]}"></i>`:''}${esc(sub(s,st))}</div></div>${mapBtn}</div>`}
+ return`<div class="row ${st==='done'?'done':''}"><button class="chk ${st==='done'?'on':S.plan[s.id]?'plan':''}" data-a="idone" data-id="${s.id}" aria-label="Fatta"></button><div class="main" data-a="iopen" data-id="${s.id}"><div class="t ${v?'veil':''}">${v?'Missione futura':esc(s.n)}</div><div class="s ${st==='risk'?'risk':''}">${opt.cat?catIc(s.c):''}${esc(sub(s,st))}</div></div>${mapBtn}</div>`}
 
 /* ---------- oggi ---------- */
 function renderOggi(){const c=curCh(),n=chDone(c),tot=CH[c].m.length,nk=nextKey(),pk=nextPNR();
- let h=`<header class="head"><h1>Oggi</h1><p>Capitolo ${c+1}, ${esc(CH[c].name)}: <span class="num">${n}</span> missioni su <span class="num">${tot}</span></p><div class="track"><i style="width:${Math.round(n/tot*100)}%"></i></div></header>`;
+ const segs=CH[c].m.map((_,i)=>`<i class="${S.done[c+'.'+i]?'on':c+'.'+i===nk?'nx':''}"></i>`).join('');
+ let h=`<header class="hero"><svg class="scene" viewBox="0 0 360 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3d3"/><stop offset=".55" stop-color="#f3b9a8"/><stop offset="1" stop-color="#ec8f97"/></linearGradient><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a8790"/><stop offset="1" stop-color="#0c5f69"/></linearGradient></defs><rect width="360" height="120" fill="url(#sky)"/><circle class="sun" cx="262" cy="86" r="30" fill="#fff4ea"/><rect y="84" width="360" height="36" fill="url(#sea)"/><g fill="#fff4ea" opacity=".55"><rect x="236" y="90" width="52" height="2" rx="1"/><rect x="246" y="96" width="32" height="2" rx="1"/><rect x="254" y="102" width="16" height="2" rx="1"/></g><g class="palms" fill="none" stroke="#1b2233" stroke-linecap="round"><path d="M58 120C60 98 66 76 80 58" stroke-width="4.5"/><path d="M80 58q-20-12-40 2M80 58q-8-18-26-22M80 58q10-16 30-14M80 58q20-2 32 16M80 58q4 14-4 30" stroke-width="3.2"/><path d="M104 120c0-16 2-28 8-40" stroke-width="3.5"/><path d="M112 80q-14-6-26 4M112 80q2-14 16-16M112 80q14 2 20 14" stroke-width="2.6"/></g></svg>
+ <div class="hero-t"><h1>Oggi</h1><p>Capitolo ${c+1} · ${esc(CH[c].name)}</p><div class="segs" title="${n} di ${tot}">${segs}</div><div class="hero-n"><span class="num">${n}</span> di <span class="num">${tot}</span> missioni</div></div></header>`;
  if(nk){const [cc,ii]=nk.split('.').map(Number),d=DESC[cc]&&DESC[cc][ii]||[];
-  h+=`<div class="card next"><div class="lab">Prossima missione</div><h3>${esc(CH[cc].m[ii])}</h3>${d[0]?`<p>${esc(key(d[0]))}</p>`:''}${d[1]?`<div class="box"><b>Consiglio</b>${esc(key(d[1]))}</div>`:''}<div class="btns"><button class="btn" data-a="mdone" data-k="${nk}">Segna come fatta</button></div></div>`}
+  h+=`<div class="card next night"><div class="lab">Prossima missione</div><h3>${esc(CH[cc].m[ii])}</h3>${d[0]?`<p>${esc(key(d[0]))}</p>`:''}${d[1]?`<button class="box clamp" data-a="unclamp"><b>Consiglio</b>${esc(key(d[1]))}</button>`:''}<div class="btns"><button class="btn" data-a="mdone" data-k="${nk}">Segna come fatta</button></div></div>`}
  else h+=`<div class="card next"><h3>Storia completata</h3><p>Ti restano le missioni extra e il bottino: li trovi qui sotto e nella scheda Extra.</p></div>`;
  const risk=ITEMS.filter(s=>state(s)==='risk');
  h+=`<div class="sechead"><h2 class="sec">${pk?'Prima di '+esc(mName(pk)):'Da non perdere'}</h2><span class="aside num">${risk.length||''}</span></div>`;
- h+=risk.length?`<div class="group">${risk.map(s=>itemRow(s,{map:1})).join('')}</div>`:`<div class="note">Niente a rischio adesso. Quando qualcosa sta per scadere lo trovi qui.</div>`;
+ h+=risk.length?`<div class="group">${risk.map(s=>itemRow(s,{map:1,cat:1})).join('')}</div>`:`<div class="note">Niente a rischio adesso. Quando qualcosa sta per scadere lo trovi qui.</div>`;
  const plan=ITEMS.filter(s=>S.plan[s.id]&&state(s)!=='done');
  h+=`<div class="sechead"><h2 class="sec">La tua lista</h2>${plan.length?`<button class="link" data-a="planmap">Mostra sulla mappa</button>`:''}</div>`;
  h+=plan.length?`<div class="group">${plan.map(s=>itemRow(s,{cat:1})).join('')}</div>`:`<div class="note">Segna “Da fare” su una missione o un segreto per ritrovarlo qui e sulla mappa.</div>`;
@@ -231,7 +236,7 @@ function renderAltro(){const k=S.more;let h=`<header class="head"><h1>Altro</h1>
   else if(a.email)h+=`<p style="margin:0">Collegato come <b>${esc(a.email)}</b>. I progressi si salvano sul tuo account e si allineano tra telefono e computer.</p><p class="small">${esc(a.msg||'')}</p><div class="btns"><button class="btn soft" data-a="logout">Esci</button></div>`;
   else h+=`<p style="margin:0 0 10px">Accedi con lo stesso account di Plancia per avere i progressi su tutti i dispositivi.</p><input class="field" id="lgE" type="email" autocomplete="email" placeholder="Email"><input class="field" id="lgP" type="password" autocomplete="current-password" placeholder="Password" style="margin-top:8px"><p class="small" id="lgM">${esc(a.msg||'')}</p><div class="btns"><button class="btn" data-a="login">Accedi</button></div>`;
   h+=`</div><div class="sechead"><h2 class="sec">Suoni e vibrazione</h2></div><div class="group"><div class="row"><div class="main">Suoni</div><button class="sw ${S.snd?'on':''}" data-a="snd" aria-label="Suoni"></button></div><div class="row"><div class="main">Vibrazione</div><button class="sw ${S.hap?'on':''}" data-a="hap" aria-label="Vibrazione"></button></div></div>
-  <div class="sechead"><h2 class="sec">Dal vecchio diario</h2></div><div class="card"><p class="small" style="margin:0 0 8px">Incolla qui il codice dei progressi del diario precedente.</p><textarea class="field" id="impT" placeholder="Codice dei progressi"></textarea><div class="btns"><button class="btn soft" data-a="import">Importa</button></div></div>
+  <div class="sechead"><h2 class="sec">Dal vecchio diario</h2></div><div class="card"><p class="small" style="margin:0 0 8px">Riporta qui i progressi che avevi nel diario dentro Claude: capitoli 1 e 2, l'inizio del 3 e le missioni extra già fatte.</p><div class="btns" style="margin:0 0 12px"><button class="btn" data-a="seed">Recupera i progressi</button></div><p class="small" style="margin:0 0 8px">Oppure incolla un codice dei progressi.</p><textarea class="field" id="impT" placeholder="Codice dei progressi"></textarea><div class="btns"><button class="btn soft" data-a="import">Importa</button></div></div>
   <p class="small" style="padding:16px 4px">Mappa e punti: Open GTA 6 Map (fbritoferreira), licenza CC BY 4.0, ridisegnata. Contenuti delle missioni dalle guide citate in ogni scheda. Progetto personale, non affiliato a Rockstar Games.</p>`}
  $('v-altro').innerHTML=h}
 function importOld(txt){let d;try{d=JSON.parse(txt.trim())}catch(e){toast('Il codice non è valido');return}
@@ -269,7 +274,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case 'hap':S.hap=!S.hap;save();renderAltro();if(S.hap)Sound.play('add');break;
  case 'login':if(window.LeoSync)LeoSync.login($('lgE').value,$('lgP').value).then(()=>renderAltro());break;
  case 'logout':if(window.LeoSync)LeoSync.logout().then(()=>renderAltro());break;
+ case 'seed':{const o=window.LEO_SEED;Object.assign(S.done,o.done);Object.assign(S.side,o.side);save();Sound.play('goal');toast('Progressi recuperati');renderAll();break}
  case 'import':importOld($('impT').value);break;
+ case 'unclamp':b.classList.toggle('open');Sound.play('tap');break;
  case 'sheetx':closeSheet();break;
  case 'ptfound':{const id=d.id;S.found[id]=!S.found[id];if(!S.found[id])delete S.found[id];Sound.play(S.found[id]?'add':'todo');save();openPoint(MD.pts.find(p=>p[0]===id));drawMap();break}
  case 'ptplan':{const id='pt:'+d.id;S.plan[id]=!S.plan[id];if(!S.plan[id])delete S.plan[id];Sound.play(S.plan[id]?'add':'todo');save();openPoint(MD.pts.find(p=>p[0]===d.id));drawMap();break}

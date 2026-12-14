@@ -172,3 +172,36 @@ textarea.field{min-height:84px;resize:vertical}
 .stepper span{min-width:58px;text-align:center;font-weight:600}
 .small{font-size:13px;color:var(--warm);line-height:1.45}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* cartolina di Oggi */
+.hero{margin:calc(var(--st) + 14px) 0 4px;border-radius:28px;overflow:hidden;background:var(--paper);animation:rise .5s var(--out) both;box-shadow:0 1px 0 rgba(27,34,51,.04)}
+.hero .scene{display:block;width:100%;height:128px}
+.hero .sun{animation:sunset 2.4s var(--out) both}
+@keyframes sunset{from{transform:translateY(-14px)}to{transform:none}}
+.hero .palms{transform-origin:70px 120px;animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1deg)}to{transform:rotate(1.2deg)}}
+.hero-t{padding:14px 18px 18px}
+.hero-t h1{font:700 38px/1 var(--display);letter-spacing:-.03em;margin:0}
+.hero-t p{margin:6px 0 0;color:var(--warm);font-weight:500}
+.segs{display:flex;gap:3px;margin-top:14px}
+.segs i{flex:1;height:7px;border-radius:4px;background:var(--dune);transition:background .4s}
+.segs i.on{background:var(--pink)}
+.segs i.nx{background:transparent;box-shadow:inset 0 0 0 1.6px var(--ink);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{box-shadow:inset 0 0 0 1.6px rgba(27,34,51,.25)}}
+.hero-n{margin-top:8px;font-size:13px;color:var(--warm)}
+/* prossima missione: notte su Vice City */
+.card.night{background:#1b2233;color:#f3eee5;box-shadow:none;position:relative;overflow:hidden;margin-top:10px}
+.card.night{box-shadow:0 18px 40px -22px rgba(226,98,127,.55)}
+.card.night .lab{color:#f0a3b4}
+.card.night h3{color:#fff}
+.card.night p{color:rgba(243,238,229,.78)}
+.card.night .box{background:rgba(255,255,255,.07);color:rgba(243,238,229,.92)}
+.card.night .box b{color:#f0a3b4}
+.card.night .btn{background:var(--pink);color:#fff}
+.cic{display:inline-block;vertical-align:-2px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sechead .aside{background:var(--dune);border-radius:10px;padding:1px 8px;font-size:12.5px;font-weight:600}
+.sechead .aside:empty{display:none}
+@media (prefers-reduced-motion:reduce){.hero .palms,.hero .sun,.segs i.nx{animation:none}}
+.box.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-align:left;width:100%;font:inherit;font-size:14.5px;line-height:1.5;cursor:pointer;position:relative}
+.box.clamp.open{-webkit-line-clamp:unset;display:block}
+#v-oggi .note{border:1.5px dashed var(--hair);border-radius:20px;padding:14px 16px;background:rgba(255,253,249,.5)}
