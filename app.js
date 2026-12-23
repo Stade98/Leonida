@@ -7,7 +7,7 @@ const key=t=>S.plat==='xb'?String(t).replace(/✕|○|□|△|L1|R1|L2|R2|L3|R3|
 const arrows=c=>c.split('').map(x=>({U:'↑',D:'↓',L:'←',R:'→'}[x]||x)).join(' ');
 
 /* ---------- stato ---------- */
-const DEF={v:3,done:{},side:{},plan:{},rev:{},found:{},req:{},cheat:{},chOpen:{},mapKinds:{},resume:'',plat:'ps',xcat:'storie',more:'trucchi',snd:true,hap:true,t:0};
+const DEF={v:3,autoTab:'blindate',autoSet:'',done:{},side:{},plan:{},rev:{},found:{},req:{},cheat:{},chOpen:{},mapKinds:{},resume:'',plat:'ps',xcat:'storie',more:'trucchi',snd:true,hap:true,t:0};
 let S=JSON.parse(JSON.stringify(DEF));
 function load(d){const b=JSON.parse(JSON.stringify(DEF));if(d&&typeof d==='object')for(const k in b){if(d[k]!==undefined&&typeof d[k]===typeof b[k])b[k]=JSON.parse(JSON.stringify(d[k]))}S=b}
 try{load(JSON.parse(localStorage.getItem('leonida_state')||'null'))}catch(e){}
@@ -143,7 +143,7 @@ function toggleDone(id){S.side[id]=!S.side[id];if(!S.side[id])delete S.side[id];
 function togglePlan(id){S.plan[id]=!S.plan[id];if(!S.plan[id])delete S.plan[id];Sound.play(S.plan[id]?'add':'todo');save();renderAll()}
 
 /* ---------- navigazione ---------- */
-const TABS=[['oggi','Oggi','<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/>'],['storia','Storia','<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>'],['extra','Extra','<path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.4l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>'],['mappa','Mappa','<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>'],['altro','Altro','<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>']];
+const TABS=[['oggi','Oggi','<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/>'],['storia','Storia','<path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h3"/>'],['extra','Extra','<path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.4l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>'],['auto','Auto','<path d="M5 16v2M19 16v2"/><path d="M3.5 16h17v-3.5l-2-5.5h-13l-2 5.5z"/><path d="M3.5 12.5h17"/><circle cx="7.5" cy="14.3" r=".9"/><circle cx="16.5" cy="14.3" r=".9"/>'],['mappa','Mappa','<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>'],['altro','Altro','<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>']];
 let cur='oggi',prevView='oggi';
 $('tabs').innerHTML=TABS.map(([k,n,p])=>`<button data-t="${k}" aria-label="${n}"><svg viewBox="0 0 24 24">${p}</svg>${n}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
@@ -152,7 +152,7 @@ function go(v,opt){if(v===cur&&!opt)return;closeSheet(true);prevView=cur;cur=v;d
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===v));
  if(v==='mappa'){mapEnter(opt||ctxFromView(prevView))}else window.scrollTo(0,0);
  render(v)}
-function render(v){({oggi:renderOggi,storia:renderStoria,extra:renderExtra,altro:renderAltro}[v]||(()=>{}))()}
+function render(v){({oggi:renderOggi,storia:renderStoria,extra:renderExtra,altro:renderAltro,auto:renderAuto}[v]||(()=>{}))()}
 function renderAll(){render(cur);if(cur==='mappa'){renderBar();drawMap()}}
 
 /* ---------- righe ---------- */
@@ -222,6 +222,46 @@ function openItem(id,stop){const s=IT[id],st=state(s),f=fields(s),v=veiled(s),ca
  <div class="btns"><button class="btn ${S.plan[s.id]&&st!=='done'?'':'soft'}" data-a="iplan" data-id="${s.id}">${S.plan[s.id]&&st!=='done'?'In lista da fare':'Da fare'}</button><button class="btn ${st==='done'?'ok':'soft'}" data-a="idone" data-id="${s.id}">${st==='done'?'Fatta':'Segna fatta'}</button></div>
  ${pinsFor(s).length&&cur!=='mappa'?`<div class="btns"><button class="btn" data-a="imap" data-id="${s.id}">Vedi sulla mappa</button></div>`:''}`)}
 
+/* ---------- auto ---------- */
+const ARMOR=[
+ {pt:'standout-vehicle-027',n:"Bravado Devil's Rope Gauntlet",w:'Hog Stars Garage, Ambrosia',reg:'8.500 $',trk:'Nessuno',kc:false,prot:'Carrozzeria, vetri e gomme',how:"Sali dal cassonetto o dalla scala esterna ed entra dal lucernario sul tetto. Dentro ci sono i motociclisti della Final Chapter. Ha già il nitro montato."},
+ {pt:'standout-vehicle-040',n:'Buckingham Bourbon Windsor',w:'Sound4Sound Studio, Stockyard (nord di Vice City)',reg:'9.500 $',trk:'Nessuno',kc:false,prot:'Carrozzeria e vetri; gomme incerte',how:"È nello studio fotografico della Sound4Sound, sorvegliata dalla banda San4San. Il punto debole è la capote di tela: chiudila dal menu del veicolo prima di partire."},
+ {pt:'standout-vehicle-048',n:'Canis Gunrunner Kamacho',w:'Leonida Carrier Warehouse, a sud di Balsero',reg:'6.700 $',trk:'Nessuno',kc:false,prot:'Blindato; vetri e gomme non confermati',how:"Entra dal portello sul tetto; dentro e negli uffici ci sono guardie. Ha il verricello. La cassaforte del magazzino si apre con 9256."},
+ {pt:'standout-vehicle-028',n:'Classique Emancipator Stallion',w:'Garage di legno a ovest di Ambrosia, verso Frogswater',reg:'10.650 $',trk:'Nessuno',kc:false,prot:'Vetri e gomme',how:"Il garage si apre con il codice 120113 sul tastierino. Senza tetto chi è dentro resta esposto ai colpi dall'alto."},
+ {pt:'standout-vehicle-068',n:'Granforma Tsunami Zorrusso',w:'Garage della villa su Palladia Lane, Peacock Estates',reg:'87.400 $',trk:'Avanzato',kc:true,prot:'Gomme antiforatura; motore e carrozzeria no',how:"Serve il clonatore di chiavi che dà Randy nel capitolo 3. Per registrarla, con il localizzatore avanzato, serve andare avanti con le missioni di Randy nel capitolo 4."}];
+const VGRP=[['blindate','Blindate'],['collezioni','Collezioni'],['richieste','Richieste'],['libere','Senza localizzatore']];
+const vPts=()=>MD.pts.filter(p=>p[1]===MD.kinds.findIndex(k=>k.k==='vehicle'));
+const vSet=p=>{const m=/^Set: ([^;]+)/.exec(p[6]||'');return m?m[1]:null};
+const vArea=p=>{const d=MD.districts[p[7]];return d?d.n:''};
+function vRow(p){const fd=!!S.found[p[0]],set=vSet(p),who=/\((\w+)'s request\)/.exec(p[4]);const nm=p[4].replace(/ \((\w+)'s request\)/,'');
+ return`<div class="row ${fd?'done':''}"><button class="chk ${fd?'on':S.plan['pt:'+p[0]]?'plan':''}" data-a="vfound" data-id="${esc(p[0])}" aria-label="Preso"></button><div class="main" data-a="vopen" data-id="${esc(p[0])}"><div class="t">${esc(nm)}</div><div class="s">${esc([who?'Per '+who[1]:'',set,vArea(p)].filter(Boolean).join(' · '))}</div></div><button class="act" data-a="vmap" data-id="${esc(p[0])}">Mappa</button></div>`}
+function renderAuto(){if(!MD){loadMap().then(()=>{if(cur==='auto')renderAuto()});$('v-auto').innerHTML=`<header class="head"><h1>Auto</h1></header><div class="empty">Carico i veicoli…</div>`;return}
+ const all=vPts(),k=S.autoTab,got=all.filter(p=>S.found[p[0]]).length;
+ let h=`<header class="head"><h1>Auto</h1><p>Veicoli particolari, auto blindate e richieste di Randy e Moses. Segna quelli che hai preso: si aggiornano anche sulla mappa.</p></header>`;
+ h+=`<div class="seg">${VGRP.map(([kk,n])=>`<button class="${kk===k?'on':''}" data-a="atab" data-k="${kk}">${n}</button>`).join('')}</div>`;
+ if(k==='blindate'){
+  h+=`<p class="small" style="margin:4px 4px 10px">Le cinque auto blindate che si possono tenere, secondo le guide. Non cambiare vetri e gomme finché non sai che la protezione resta.</p><div class="armor">`;
+  h+=ARMOR.map(c=>{const p=MD.byId[c.pt],fd=p&&S.found[c.pt];return`<div class="car"><div class="top"><button class="chk ${fd?'on':''}" data-a="vfound" data-id="${c.pt}" aria-label="Presa"></button><div style="flex:1;min-width:0"><h3>${esc(c.n)}</h3><div class="where">${esc(c.w)}</div></div></div>
+   <div class="specs"><span class="spec">Registrazione ${c.reg}</span><span class="spec ${c.trk==='Nessuno'?'good':'warn'}">Localizzatore: ${c.trk.toLowerCase()}</span><span class="spec ${c.kc?'warn':'good'}">${c.kc?'Serve il clonatore':'Niente clonatore'}</span><span class="spec">${esc(c.prot)}</span></div>
+   <p>${esc(c.how)}</p>${p?`<div class="btns"><button class="btn soft small" data-a="vmap" data-id="${c.pt}">Vedi sulla mappa</button></div>`:''}</div>`}).join('')+`</div>`}
+ else if(k==='collezioni'){
+  const sets={};all.forEach(p=>{const s=vSet(p);if(s)(sets[s]=sets[s]||[]).push(p)});
+  const names=Object.keys(sets).sort((a,b)=>sets[b].length-sets[a].length||a.localeCompare(b));
+  if(!S.autoSet||!sets[S.autoSet])S.autoSet=names[0];
+  h+=`<p class="small" style="margin:4px 4px 10px">I veicoli particolari divisi per collezione. Tocca una collezione per vederne i pezzi.</p><div class="sets">${names.map(n=>{const f=sets[n].filter(p=>S.found[p[0]]).length,t=sets[n].length;return`<button class="set ${n===S.autoSet?'on':''} ${f===t?'full':''}" data-a="aset" data-k="${esc(n)}"><b>${esc(n)}</b><span class="num">${f} di ${t}</span><div class="track"><i style="width:${f/t*100}%"></i></div></button>`}).join('')}</div>`;
+  h+=`<div class="sechead"><h2 class="sec">${esc(S.autoSet)}</h2><button class="link" data-a="asetmap">Mappa</button></div><div class="group">${sets[S.autoSet].map(vRow).join('')}</div>`;
+  const loose=all.filter(p=>p[0].startsWith('standout-vehicle')&&!vSet(p));
+  h+=`<div class="sechead"><h2 class="sec">Altri veicoli particolari</h2><span class="aside num">${loose.filter(p=>S.found[p[0]]).length}/${loose.length}</span></div><div class="group">${loose.map(vRow).join('')}</div>`}
+ else if(k==='richieste'){const r=all.filter(p=>p[0].startsWith('vehicle-request'));
+  h+=`<p class="small" style="margin:4px 4px 10px">I veicoli che Randy e Moses ti chiedono di procurare.</p><div class="group">${r.map(vRow).join('')}</div>`}
+ else{const r=all.filter(p=>/no tracker|without a tracker|tracker: none/i.test(p[6]||''));
+  h+=`<p class="small" style="margin:4px 4px 10px">Veicoli che la mappa segna senza localizzatore: si possono prendere senza che la polizia li segua. Più le blindate senza localizzatore.</p><div class="group">${[...ARMOR.filter(c=>c.trk==='Nessuno').map(c=>MD.byId[c.pt]).filter(Boolean),...r].map(vRow).join('')}</div>`}
+ h+=`<p class="small" style="padding:16px 4px">Hai preso <span class="num">${got}</span> veicoli su <span class="num">${all.length}</span>.</p>`;
+ $('v-auto').innerHTML=h}
+function openVehicle(p){const set=vSet(p),arm=ARMOR.find(c=>c.pt===p[0]),fd=!!S.found[p[0]],desc=(p[6]||'').replace(/^Set: [^;]+; ?/,'');
+ MV.sel=p[0];sheet(`<div class="k"><i class="dot" style="background:${MD.kinds[p[1]].c}"></i>${esc(set?'Collezione '+set:p[5])}${vArea(p)?' · '+esc(vArea(p)):''}</div><h3>${esc(p[4])}</h3>${arm?`<div class="specs"><span class="spec">Registrazione ${arm.reg}</span><span class="spec ${arm.trk==='Nessuno'?'good':'warn'}">Localizzatore: ${arm.trk.toLowerCase()}</span></div><p>${esc(arm.how)}</p>`:''}${desc?`<div class="box"><b>Dalla mappa</b>${esc(desc)}</div>`:''}
+ <div class="btns"><button class="btn ${fd?'ok':'soft'}" data-a="vfound" data-id="${esc(p[0])}">${fd?'Preso':'Segna preso'}</button>${cur!=='mappa'?`<button class="btn" data-a="vmap" data-id="${esc(p[0])}">Mappa</button>`:''}</div>`)}
+
 /* ---------- altro ---------- */
 const MORE=[['trucchi','Trucchi'],['comandi','Comandi'],['cento','Il 100%'],['account','Account']];
 function renderAltro(){const k=S.more;let h=`<header class="head"><h1>Altro</h1></header><div class="seg">${MORE.map(([kk,n])=>`<button class="${kk===k?'on':''}" data-a="more" data-k="${kk}">${n}</button>`).join('')}</div>`;
@@ -277,6 +317,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case 'seed':{const o=window.LEO_SEED;Object.assign(S.done,o.done);Object.assign(S.side,o.side);save();Sound.play('goal');toast('Progressi recuperati');renderAll();break}
  case 'import':importOld($('impT').value);break;
  case 'unclamp':b.classList.toggle('open');Sound.play('tap');break;
+ case 'atab':S.autoTab=d.k;save();Sound.play('pick');renderAuto();break;
+ case 'aset':S.autoSet=d.k;save();Sound.play('pick');renderAuto();break;
+ case 'asetmap':go('mappa',{t:'Collezione '+S.autoSet,from:'Auto',pts:vPts().filter(p=>vSet(p)===S.autoSet).map(p=>p[0])});break;
+ case 'vfound':{const id=d.id;S.found[id]=!S.found[id];if(!S.found[id])delete S.found[id];Sound.play(S.found[id]?'done':'todo');save();if(cur==='auto')renderAuto();if($('sheet').classList.contains('on'))openVehicle(MD.byId[id]);if(cur==='mappa')drawMap();break}
+ case 'vopen':openVehicle(MD.byId[d.id]);break;
+ case 'vmap':go('mappa',{t:MD.byId[d.id][4],from:'Auto',pts:[d.id],focusPt:d.id});break;
  case 'sheetx':closeSheet();break;
  case 'ptfound':{const id=d.id;S.found[id]=!S.found[id];if(!S.found[id])delete S.found[id];Sound.play(S.found[id]?'add':'todo');save();openPoint(MD.pts.find(p=>p[0]===id));drawMap();break}
  case 'ptplan':{const id='pt:'+d.id;S.plan[id]=!S.plan[id];if(!S.plan[id])delete S.plan[id];Sound.play(S.plan[id]?'add':'todo');save();openPoint(MD.pts.find(p=>p[0]===d.id));drawMap();break}
@@ -343,7 +389,8 @@ function paint(){const c=$('mapCv');if(!c||cur!=='mappa')return;const g=c.getCon
  if('letterSpacing' in g)g.letterSpacing='0px';
  // punti della mappa
  const ctx=MV.ctx,kset=ctx?new Set(ctx.kinds||[]):null;
- MD.pts.forEach(p=>{const k=MD.kinds[p[1]];if(ctx?!kset.has(k.k):!kindOn(k))return;const X=p[2]*s+MV.tx,Y=p[3]*s+MV.ty;if(X<-10||Y<-10||X>MV.w+10||Y>MV.h+10)return;
+ const pset=ctx&&ctx.pts?new Set(ctx.pts):null;
+ MD.pts.forEach(p=>{const k=MD.kinds[p[1]];if(ctx?!(kset.has(k.k)||(pset&&pset.has(p[0]))):!kindOn(k))return;const X=p[2]*s+MV.tx,Y=p[3]*s+MV.ty;if(X<-10||Y<-10||X>MV.w+10||Y>MV.h+10)return;
   const fd=!!S.found[p[0]],sel=MV.sel===p[0],pl=S.plan['pt:'+p[0]],r=sel?9:s>3?6:4.5;
   g.beginPath();g.arc(X,Y,r+1.6,0,7);g.fillStyle='#fffdf8';g.fill();g.beginPath();g.arc(X,Y,r,0,7);g.fillStyle=fd?'#c9c0b0':k.c;g.fill();
   if(pl){g.beginPath();g.arc(X,Y,r+4.5,0,7);g.lineWidth=2;g.strokeStyle='#e2627f';g.stroke()}
@@ -373,7 +420,9 @@ function zoomBy(f,x=MV.w/2,y=MV.h/2,D=380){const ns=clampS(MV.s*f);const ux=(x-M
 let mapInit=false;
 function mapEnter(ctx){loadMap().then(()=>{sizeCv();if(!mapInit){mapInit=true;const v=viewFor(BOUNDS.x0+30,BOUNDS.y0+20,BOUNDS.x1-40,BOUNDS.y1-20);MV.s=v.s;MV.tx=MV.w/2-v.cx*v.s;MV.ty=MV.h/2-v.cy*v.s;bindGestures()}
  MV.ctx=ctx||null;MV.sel=null;renderBar();
- if(ctx){let pts=[];(ctx.items||[]).forEach(it=>pinsFor(it).forEach(p=>{if(!p.pending)pts.push([p.x,p.y])}));if(ctx.kinds&&!(ctx.items&&ctx.items.length))MD.pts.forEach(p=>{if(ctx.kinds.includes(MD.kinds[p[1]].k))pts.push([p[2],p[3]])});
+ if(ctx){let pts=[];(ctx.items||[]).forEach(it=>pinsFor(it).forEach(p=>{if(!p.pending)pts.push([p.x,p.y])}));if(ctx.pts)ctx.pts.forEach(id=>{const p=MD.byId[id];if(p)pts.push([p[2],p[3]])});
+  if(ctx.focusPt){const p=MD.byId[ctx.focusPt];if(p){flyTo({s:clampS(Math.max(MV.s,6)),cx:p[2],cy:p[3],oy:-(MV.h*.2)},850);setTimeout(()=>openVehicle(p),520);return}}
+  if(ctx.kinds&&!(ctx.items&&ctx.items.length))MD.pts.forEach(p=>{if(ctx.kinds.includes(MD.kinds[p[1]].k))pts.push([p[2],p[3]])});
   if(ctx.focus){const it=IT[ctx.focus],p=pinsFor(it)[0];if(p&&!p.pending){const s=clampS(Math.max(MV.s,p.r?3.2:5));flyTo({s,cx:p.x,cy:p.y,oy:-(MV.h*.2)},850);setTimeout(()=>openItem(it.id,p.stop),520);return}}
   if(pts.length){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);flyTo(viewFor(Math.min(...xs)-6,Math.min(...ys)-6,Math.max(...xs)+6,Math.max(...ys)+6),800);return}}
  drawMap()})}
@@ -394,7 +443,7 @@ function bindGestures(){const c=$('mapCv'),P=new Map();let last=null,vel=[0,0],t
  $('mapLayers').onclick=openLayers}
 function tap(x,y){let best=null,bd=1e9;MV.hits.forEach(([X,Y,o,r])=>{const d=Math.hypot(X-x,Y-y);if(d<(r||18)&&d<=bd){bd=d;best=o}});
  if(!best){closeSheet();return}
- if(best.pin){const p=best.pin;MV.ctx.focus=p.item.id;drawMap();openItem(p.item.id,p.stop)}else openPoint(best.pt)}
+ if(best.pin){const p=best.pin;MV.ctx.focus=p.item.id;drawMap();openItem(p.item.id,p.stop)}else if(MD.kinds[best.pt[1]].k==='vehicle')openVehicle(best.pt);else openPoint(best.pt)}
 function openPoint(p){if(!p)return;MV.sel=p[0];drawMap();const k=MD.kinds[p[1]],d=MD.districts[p[7]],safe=SAFES.find(x=>(x[4]||[]).includes(p[0])),fd=!!S.found[p[0]],pl=!!S.plan['pt:'+p[0]];
  sheet(`<div class="k"><i class="dot" style="background:${k.c}"></i>${esc(p[5]||k.n)}${d?' · '+esc(d.n):''}</div><h3>${esc(p[4])}</h3>${safe&&safe[3]?`<div class="box"><b>Codice</b><span class="code num">${esc(safe[1])}</span></div>`:''}${p[6]?`<p>${esc(p[6])}</p>`:''}
  <div class="btns"><button class="btn ${pl?'':'soft'}" data-a="ptplan" data-id="${esc(p[0])}">${pl?'In lista da fare':'Da fare'}</button><button class="btn ${fd?'ok':'soft'}" data-a="ptfound" data-id="${esc(p[0])}">${fd?'Trovato':'Segna trovato'}</button></div>`)}
@@ -415,7 +464,7 @@ function search(q){MV.q=q;MV.note='';q=norm(q).trim();if(!q){MV.ctx=null;renderB
  if(/perd|rischio|non ritorno|scaden|tempo/.test(q)){items.push(...ITEMS.filter(s=>['risk','open'].includes(state(s))&&(fields(s).until||fields(s).timed)));title='Da non perdere'}
  if(/lista|segnat/.test(q)){items.push(...ITEMS.filter(s=>S.plan[s.id]));title='La tua lista'}
  CATS.forEach(c=>{if(c.k!=='attivita'&&q.includes(norm(c.n).slice(0,-1))){items.push(...ITEMS.filter(s=>s.c===c.k));title=c.n}});
- if(/cassaf/.test(q))kinds.push('safe');if(/orolog/.test(q))kinds.push('watch');
+ if(/cassaf/.test(q))kinds.push('safe');if(/blindat|antiproiettile/.test(q)){Sound.play('comment');closeSheet(true);mapEnter({t:'Auto blindate',from:'Ricerca',pts:ARMOR.map(c=>c.pt)});return}if(/orolog/.test(q))kinds.push('watch');
  MD.kinds.forEach(k=>{const n=norm(k.n);if(n.length>3&&(q.includes(n)||n.split(' ').some(w=>w.length>5&&q.includes(w.slice(0,-1)))))kinds.push(k.k)});
  const words=q.split(/\s+/).filter(w=>w.length>2&&!/^(dov|dove|fammi|vedere|mostra|missioni|missione|che|mi|per|del|della|dei|delle|le|il|la|gli|cosa)$/.test(w));
  if(!items.length&&!kinds.length&&words.length){items=ITEMS.filter(s=>{const t=norm(s.n+' '+s.g+' '+(s.pl||''));return words.every(w=>t.includes(w))});if(items.length)title=items.length===1?items[0].n:'Risultati'}
