@@ -125,7 +125,7 @@ function query(q){q=norm(q).trim();const R={title:'Risultati',items:[],kinds:[],
  if(/perd|rischio|non ritorno|scaden|tempo/.test(q)){items.push(...ITEMS.filter(s=>['risk','open'].includes(state(s))&&(fields(s).until||fields(s).timed)));title='Da non perdere'}
  if(/lista|segnat/.test(q)){items.push(...ITEMS.filter(s=>S.plan[s.id]));title='La tua lista'}
  CATS.forEach(c=>{if(c.k!=='attivita'&&c.k!=='bottino'&&q.includes(norm(c.n).slice(0,-1))){items.push(...ITEMS.filter(s=>s.c===c.k));title=c.n}});
- if(/cassaf/.test(q)){kinds.push('safe');items.push(...ITEMS.filter(s=>s.code));title='Casseforti'}if(/blindat|antiproiettile/.test(q))return Object.assign(R,{title:'Auto blindate',pts:ARMOR.map(c=>c.pt)});if(/auto da|da tenere/.test(q))return Object.assign(R,{title:'Auto da prendere',pts:CARDS().map(c=>c.pt)});if(/orolog/.test(q))kinds.push('watch');
+ if(/cass[ae]f/.test(q)){kinds.push('safe');items.push(...ITEMS.filter(s=>s.code));title='Casseforti'}if(/blindat|antiproiettile/.test(q))return Object.assign(R,{title:'Auto blindate',pts:ARMOR.map(c=>c.pt)});if(/auto da|da tenere/.test(q))return Object.assign(R,{title:'Auto da prendere',pts:CARDS().map(c=>c.pt)});if(/orolog/.test(q))kinds.push('watch');
  if(MD)MD.kinds.forEach(k=>{const n=norm(k.n);if(n.length>3&&(q.includes(n)||n.split(' ').some(w=>w.length>5&&q.includes(w.slice(0,-1)))))kinds.push(k.k)});
  const words=q.split(/\s+/).filter(w=>w.length>2&&!/^(dov|dove|fammi|vedere|mostra|missioni|missione|che|mi|per|del|della|dei|delle|le|il|la|gli|cosa)$/.test(w));
  if(!items.length&&!kinds.length&&words.length){items=ITEMS.filter(s=>{const t=norm(s.n+' '+s.g+' '+(s.pl||''));return words.every(w=>t.includes(w))});if(items.length)title=items.length===1?items[0].n:'Risultati'}
