@@ -229,9 +229,23 @@ const ARMOR=[
  {pt:'standout-vehicle-048',n:'Canis Gunrunner Kamacho',w:'Leonida Carrier Warehouse, a sud di Balsero',reg:'6.700 $',trk:'Nessuno',kc:false,prot:'Blindato; vetri e gomme non confermati',how:"Entra dal portello sul tetto; dentro e negli uffici ci sono guardie. Ha il verricello. La cassaforte del magazzino si apre con 9256."},
  {pt:'standout-vehicle-028',n:'Classique Emancipator Stallion',w:'Garage di legno a ovest di Ambrosia, verso Frogswater',reg:'10.650 $',trk:'Nessuno',kc:false,prot:'Vetri e gomme',how:"Il garage si apre con il codice 120113 sul tastierino. Senza tetto chi è dentro resta esposto ai colpi dall'alto."},
  {pt:'standout-vehicle-068',n:'Granforma Tsunami Zorrusso',w:'Garage della villa su Palladia Lane, Peacock Estates',reg:'87.400 $',trk:'Avanzato',kc:true,prot:'Gomme antiforatura; motore e carrozzeria no',how:"Serve il clonatore di chiavi che dà Randy nel capitolo 3. Per registrarla, con il localizzatore avanzato, serve andare avanti con le missioni di Randy nel capitolo 4."}];
-const VGRP=[['blindate','Blindate'],['collezioni','Collezioni'],['richieste','Richieste'],['libere','Senza localizzatore']];
+const ADV='Per registrarla serve sbloccare i localizzatori avanzati con le richieste di Randy, secondo le guide nel capitolo 4: prima si può prendere ma non tenere.';
+const PICKS=[
+ {pt:'standout-vehicle-056',n:'Vapid Red Hot Hustler',w:'Hotel sulla spiaggia di Capri',reg:'6.550 $',trk:'Nessuno',kc:false,set:'Hot Rods',how:"Hot rod viola con le fiamme. È chiusa e ha l'allarme, ma nessun localizzatore: si può registrare subito."},
+ {pt:'standout-vehicle-010',n:'Albany Verdant Buccaneer',w:'Coltivazione della banda M7, zona di Tallaloko e Millport',reg:'2.800 $',set:'Lowriders',how:"Lowrider verde con i disegni dorati, fuori dal capannone più grande. Il posto è della banda M7, quindi aspettati compagnia. Le guide non riportano il localizzatore: controlla con WAiNK."},
+ {pt:'standout-vehicle-233',n:'Vapid Kinetic Dominator',w:'Parcheggio coperto a Rockridge, Vice City',reg:'11.250 $',set:'Street Racer',how:"Dominator da corsa con le grafiche laterali. Le guide non riportano il localizzatore: controlla con WAiNK. Il video indica 1.250 $, la scheda online 11.250 $."},
+ {pt:'standout-vehicle-116',n:'Annis Drifter Elegy',w:'Garage al Gellhorn International Raceway, Port Gellhorn',reg:'14.250 $',trk:'Standard',kc:false,set:'Street Racer',how:"È dietro una serranda, chiusa e con l'allarme. Il localizzatore standard si gestisce in qualsiasi Pay 'n' Spray già dall'inizio del capitolo 3."},
+ {pt:'standout-vehicle-140',n:'Pegassi Lustrous Toros',w:"Garage di una villa sull'isola più a est delle Rialto Islands",reg:'29.900 $',trk:'Avanzato',kc:true,set:'Blinged Up',how:"SUV tutto dorato. "+ADV},
+ {pt:'standout-vehicle-249',n:'Pfister Buttermilk Comet Retro',w:'Villa sulla costa di Capri',reg:'34.250 $',set:'Blinged Up',how:"Comet dell'88 color crema con i cerchi dorati. Le guide non riportano localizzatore e serratura: controlla con WAiNK prima di prenderla."},
+ {pt:'standout-vehicle-235',n:'Progen Honeycomb Emerus',w:"Dolos Exotic Car Rental a Crosstown, di fronte all'ospedale",reg:'59.900 $',trk:'Avanzato',kc:true,set:'Ultra-Luxe',how:"Supercar nera e gialla a nido d'ape. "+ADV},
+ {pt:'standout-vehicle-130',n:'Progen Seaspray Emerus',w:'Garage di una casa sulla punta nord-ovest di Capri',reg:'59.900 $',trk:'Avanzato',kc:true,set:'Stock Car',how:"Emerus da gara azzurra e arancione. "+ADV},
+ {pt:'standout-vehicle-215',n:'Piccia Dragon Gate Furia',w:'Ingresso di un hotel a Ocean Beach',reg:'66.250 $ (da confermare)',from:'Dal capitolo 4',trk:'Standard o avanzato',set:'Ultra-Luxe',how:"Compare solo dal capitolo 4 e non sempre: se non c'è, riprova più tardi. Le guide danno un localizzatore standard o avanzato, quindi scansionala prima. Il prezzo è incerto: 66.250 $ per una guida, 36.000 $ per il video."}];
+const CARDS=()=>[...ARMOR,...PICKS],cardOf=id=>CARDS().find(c=>c.pt===id);
+const specs=c=>`<div class="specs">${c.from?`<span class="spec warn">${esc(c.from)}</span>`:''}<span class="spec">Registrazione ${esc(c.reg)}</span><span class="spec ${c.trk==='Nessuno'?'good':c.trk==='Avanzato'?'warn':''}">Localizzatore: ${c.trk?c.trk.toLowerCase():'non riportato'}</span>${c.kc===undefined?'':`<span class="spec ${c.kc?'warn':'good'}">${c.kc?'Serve il clonatore':'Niente clonatore'}</span>`}${c.prot?`<span class="spec">${esc(c.prot)}</span>`:''}</div>`;
+const carCard=c=>{const p=MD.byId[c.pt],fd=p&&S.found[c.pt];return`<div class="car"><div class="top"><button class="chk ${fd?'on':''}" data-a="vfound" data-id="${c.pt}" aria-label="Presa"></button><div style="flex:1;min-width:0"><h3>${esc(c.n)}</h3><div class="where">${esc(c.w)}</div></div></div>${specs(c)}<p>${esc(c.how)}</p>${p?`<div class="btns"><button class="btn soft small" data-a="vmap" data-id="${c.pt}">Vedi sulla mappa</button></div>`:''}</div>`};
+const VGRP=[['blindate','Blindate'],['scelte','Da cercare'],['collezioni','Collezioni'],['richieste','Richieste'],['libere','Senza localizzatore']];
 const vPts=()=>MD.pts.filter(p=>p[1]===MD.kinds.findIndex(k=>k.k==='vehicle'));
-const vSet=p=>{const m=/^Set: ([^;]+)/.exec(p[6]||'');return m?m[1]:null};
+const vSet=p=>{const cd=PICKS.find(c=>c.pt===p[0]);if(cd)return cd.set;const m=/^Set: ([^;]+)/.exec(p[6]||'');return m?m[1]:null};
 const vArea=p=>{const d=MD.districts[p[7]];return d?d.n:''};
 function vRow(p){const fd=!!S.found[p[0]],set=vSet(p),who=/\((\w+)'s request\)/.exec(p[4]);const nm=p[4].replace(/ \((\w+)'s request\)/,'');
  return`<div class="row ${fd?'done':''}"><button class="chk ${fd?'on':S.plan['pt:'+p[0]]?'plan':''}" data-a="vfound" data-id="${esc(p[0])}" aria-label="Preso"></button><div class="main" data-a="vopen" data-id="${esc(p[0])}"><div class="t">${esc(nm)}</div><div class="s">${esc([who?'Per '+who[1]:'',set,vArea(p)].filter(Boolean).join(' · '))}</div></div><button class="act" data-a="vmap" data-id="${esc(p[0])}">Mappa</button></div>`}
@@ -241,9 +255,8 @@ function renderAuto(){if(!MD){loadMap().then(()=>{if(cur==='auto')renderAuto()})
  h+=`<div class="seg">${VGRP.map(([kk,n])=>`<button class="${kk===k?'on':''}" data-a="atab" data-k="${kk}">${n}</button>`).join('')}</div>`;
  if(k==='blindate'){
   h+=`<p class="small" style="margin:4px 4px 10px">Le cinque auto blindate che si possono tenere, secondo le guide. Non cambiare vetri e gomme finché non sai che la protezione resta.</p><div class="armor">`;
-  h+=ARMOR.map(c=>{const p=MD.byId[c.pt],fd=p&&S.found[c.pt];return`<div class="car"><div class="top"><button class="chk ${fd?'on':''}" data-a="vfound" data-id="${c.pt}" aria-label="Presa"></button><div style="flex:1;min-width:0"><h3>${esc(c.n)}</h3><div class="where">${esc(c.w)}</div></div></div>
-   <div class="specs"><span class="spec">Registrazione ${c.reg}</span><span class="spec ${c.trk==='Nessuno'?'good':'warn'}">Localizzatore: ${c.trk.toLowerCase()}</span><span class="spec ${c.kc?'warn':'good'}">${c.kc?'Serve il clonatore':'Niente clonatore'}</span><span class="spec">${esc(c.prot)}</span></div>
-   <p>${esc(c.how)}</p>${p?`<div class="btns"><button class="btn soft small" data-a="vmap" data-id="${c.pt}">Vedi sulla mappa</button></div>`:''}</div>`}).join('')+`</div>`}
+  h+=ARMOR.map(carCard).join('')+`</div>`}
+ else if(k==='scelte'){h+=`<p class="small" style="margin:4px 4px 10px">Nove auto uniche, con prezzi e posizioni controllati sulle guide. Prima quelle più facili da tenere.</p><div class="armor">${PICKS.map(carCard).join('')}</div>`}
  else if(k==='collezioni'){
   const sets={};all.forEach(p=>{const s=vSet(p);if(s)(sets[s]=sets[s]||[]).push(p)});
   const names=Object.keys(sets).sort((a,b)=>sets[b].length-sets[a].length||a.localeCompare(b));
@@ -255,11 +268,11 @@ function renderAuto(){if(!MD){loadMap().then(()=>{if(cur==='auto')renderAuto()})
  else if(k==='richieste'){const r=all.filter(p=>p[0].startsWith('vehicle-request'));
   h+=`<p class="small" style="margin:4px 4px 10px">I veicoli che Randy e Moses ti chiedono di procurare.</p><div class="group">${r.map(vRow).join('')}</div>`}
  else{const r=all.filter(p=>/no tracker|without a tracker|tracker: none/i.test(p[6]||''));
-  h+=`<p class="small" style="margin:4px 4px 10px">Veicoli che la mappa segna senza localizzatore: si possono prendere senza che la polizia li segua. Più le blindate senza localizzatore.</p><div class="group">${[...ARMOR.filter(c=>c.trk==='Nessuno').map(c=>MD.byId[c.pt]).filter(Boolean),...r].map(vRow).join('')}</div>`}
+  h+=`<p class="small" style="margin:4px 4px 10px">Veicoli che la mappa segna senza localizzatore: si possono prendere senza che la polizia li segua. Più le blindate senza localizzatore.</p><div class="group">${[...CARDS().filter(c=>c.trk==='Nessuno').map(c=>MD.byId[c.pt]).filter(Boolean),...r].map(vRow).join('')}</div>`}
  h+=`<p class="small" style="padding:16px 4px">Hai preso <span class="num">${got}</span> veicoli su <span class="num">${all.length}</span>.</p>`;
  $('v-auto').innerHTML=h}
-function openVehicle(p){const set=vSet(p),arm=ARMOR.find(c=>c.pt===p[0]),fd=!!S.found[p[0]],desc=(p[6]||'').replace(/^Set: [^;]+; ?/,'');
- MV.sel=p[0];sheet(`<div class="k"><i class="dot" style="background:${MD.kinds[p[1]].c}"></i>${esc(set?'Collezione '+set:p[5])}${vArea(p)?' · '+esc(vArea(p)):''}</div><h3>${esc(p[4])}</h3>${arm?`<div class="specs"><span class="spec">Registrazione ${arm.reg}</span><span class="spec ${arm.trk==='Nessuno'?'good':'warn'}">Localizzatore: ${arm.trk.toLowerCase()}</span></div><p>${esc(arm.how)}</p>`:''}${desc?`<div class="box"><b>Dalla mappa</b>${esc(desc)}</div>`:''}
+function openVehicle(p){const set=vSet(p),arm=cardOf(p[0]),fd=!!S.found[p[0]],desc=arm?'':(p[6]||'').replace(/^Set: [^;]+; ?/,'');
+ MV.sel=p[0];sheet(`<div class="k"><i class="dot" style="background:${MD.kinds[p[1]].c}"></i>${esc(set?'Collezione '+set:p[5])}${vArea(p)?' · '+esc(vArea(p)):''}</div><h3>${esc(p[4])}</h3>${arm?`<p style="margin-top:4px">${esc(arm.w)}</p>${specs(arm)}<p>${esc(arm.how)}</p>`:''}${desc?`<div class="box"><b>Dalla mappa</b>${esc(desc)}</div>`:''}
  <div class="btns"><button class="btn ${fd?'ok':'soft'}" data-a="vfound" data-id="${esc(p[0])}">${fd?'Preso':'Segna preso'}</button>${cur!=='mappa'?`<button class="btn" data-a="vmap" data-id="${esc(p[0])}">Mappa</button>`:''}</div>`)}
 
 /* ---------- altro ---------- */
@@ -342,7 +355,7 @@ let dcT=null;function doneCard(n){$('doneS').textContent=n;$('doneCard').classLi
 
 /* ================= MAPPA ================= */
 let MD=null,mapP=null,VEC=null;
-function loadMap(){if(mapP)return mapP;mapP=fetch('map.json').then(r=>r.json()).then(d=>{MD=d;MD.byId={};MD.pts.forEach(p=>MD.byId[p[0]]=p)});fetch('vec.json').then(r=>r.json()).then(d=>{const Q=d.Q,dec=a=>{const f=new Float32Array(a.length);let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];f[i]=x/Q;f[i+1]=y/Q}return f};VEC={};for(const k in d)if(k!=='Q')VEC[k]=d[k].map(e=>({b:e[0],r:e.slice(1).map(dec)}));vtc.clear();drawMap()});return mapP}
+function loadMap(){if(mapP)return mapP;mapP=fetch('map.json').then(r=>r.json()).then(d=>{MD=d;MD.byId={};MD.pts.forEach(p=>MD.byId[p[0]]=p);PICKS.forEach(c=>{if(MD.byId[c.pt])MD.byId[c.pt][4]=c.n})});fetch('vec.json').then(r=>r.json()).then(d=>{const Q=d.Q,dec=a=>{const f=new Float32Array(a.length);let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];f[i]=x/Q;f[i+1]=y/Q}return f};VEC={};for(const k in d)if(k!=='Q')VEC[k]=d[k].map(e=>({b:e[0],r:e.slice(1).map(dec)}));vtc.clear();drawMap()});return mapP}
 const MV={s:1,tx:0,ty:0,w:0,h:0,dpr:1,ctx:null,sel:null,hits:[]};
 const BOUNDS={x0:180,y0:180,x1:640,y1:800};
 const kindOn=k=>{const v=S.mapKinds[k.k];return v===undefined?!!k.on:v};
@@ -444,7 +457,7 @@ function bindGestures(){const c=$('mapCv'),P=new Map();let last=null,vel=[0,0],t
 function tap(x,y){let best=null,bd=1e9;MV.hits.forEach(([X,Y,o,r])=>{const d=Math.hypot(X-x,Y-y);if(d<(r||18)&&d<=bd){bd=d;best=o}});
  if(!best){closeSheet();return}
  if(best.pin){const p=best.pin;MV.ctx.focus=p.item.id;drawMap();openItem(p.item.id,p.stop)}else if(MD.kinds[best.pt[1]].k==='vehicle')openVehicle(best.pt);else openPoint(best.pt)}
-function openPoint(p){if(!p)return;MV.sel=p[0];drawMap();const k=MD.kinds[p[1]],d=MD.districts[p[7]],safe=SAFES.find(x=>(x[4]||[]).includes(p[0])),fd=!!S.found[p[0]],pl=!!S.plan['pt:'+p[0]];
+function openPoint(p){if(!p)return;if(MD.kinds[p[1]].k==='vehicle'){openVehicle(p);drawMap();return}MV.sel=p[0];drawMap();const k=MD.kinds[p[1]],d=MD.districts[p[7]],safe=SAFES.find(x=>(x[4]||[]).includes(p[0])),fd=!!S.found[p[0]],pl=!!S.plan['pt:'+p[0]];
  sheet(`<div class="k"><i class="dot" style="background:${k.c}"></i>${esc(p[5]||k.n)}${d?' · '+esc(d.n):''}</div><h3>${esc(p[4])}</h3>${safe&&safe[3]?`<div class="box"><b>Codice</b><span class="code num">${esc(safe[1])}</span></div>`:''}${p[6]?`<p>${esc(p[6])}</p>`:''}
  <div class="btns"><button class="btn ${pl?'':'soft'}" data-a="ptplan" data-id="${esc(p[0])}">${pl?'In lista da fare':'Da fare'}</button><button class="btn ${fd?'ok':'soft'}" data-a="ptfound" data-id="${esc(p[0])}">${fd?'Trovato':'Segna trovato'}</button></div>`)}
 function openLayers(){sheet(`<div class="k">Cosa mostrare</div><h3>Livelli della mappa</h3><p class="small">Valgono quando apri la mappa dalla scheda Mappa o tocchi “Tutta la mappa”. Dalle altre sezioni la mappa mostra solo quello che le riguarda.</p><div class="kinds">${MD.kinds.map(k=>{const n=MD.pts.filter(p=>p[1]===MD.kinds.indexOf(k)).length;return`<button class="${kindOn(k)?'on':''}" data-a="kind" data-k="${k.k}"><i style="background:${k.c}"></i>${esc(k.n)}<span class="num">${n}</span></button>`}).join('')}</div>`)}
