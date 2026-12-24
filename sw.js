@@ -1,6 +1,6 @@
 // Leonida: funziona anche senza rete. Aggiorna il numero di versione a ogni pubblicazione.
-const V = 'leonida-v9';
-const CORE = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'sync.js', 'map.json', 'vec.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const V = 'leonida-v10';
+const CORE = ['./', 'index.html', 'styles.css', 'core.js', 'cars.js', 'map.js', 'views.js', 'app.js', 'data.js', 'sync.js', 'map.json', 'vec.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('leonida-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
