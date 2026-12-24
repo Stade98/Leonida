@@ -46,13 +46,13 @@ function pointRow(id){const p=MD&&MD.byId[id];if(!p)return'';const c=cardOf(id);
 /* ---------- oggi ---------- */
 const todayItems=()=>ITEMS.filter(s=>{const st=state(s);return st==='risk'||(S.plan[s.id]&&st!=='done'&&st!=='lost')});
 const planPts=()=>Object.keys(S.plan).filter(k=>k.startsWith('pt:')).map(k=>k.slice(3)).filter(k=>!S.found[k]);
-function people(w){return w.length?`<div class="ppl">${w.map(id=>`<button data-a="who" data-id="${id}">${face(id)}<span><b>${esc(pName(id))}</b><em>${esc(PEOPLE[id][1])}</em></span></button>`).join('')}</div>`:''}
+function people(w){w=w.filter(id=>id!=='jason'&&id!=='lucia');return w.length?`<div class="ppl">${w.map(id=>`<button data-a="who" data-id="${id}">${face(id)}<span><b>${esc(pName(id))}</b><em>${esc(PEOPLE[id][1])}</em></span></button>`).join('')}</div>`:''}
 function lastDone(n){const a=[];for(let c=CH.length-1;c>=0&&a.length<n;c--)for(let i=CH[c].m.length-1;i>=0&&a.length<n;i--)if(S.done[c+'.'+i])a.push(c+'.'+i);return a.reverse()}
 const dsc=k=>{const [c,i]=k.split('.').map(Number);return DESC[c]&&DESC[c][i]||[]};
 function renderOggi(){const c=curCh(),n=chDone(c),tot=CH[c].m.length,nk=nextKey(),pk=nextPNR();
  let h=head('Oggi');
  if(nk){const d=dsc(nk),w=mWho(nk);
-  h+=`<section class="now"><p class="kn">Adesso, capitolo ${c+1}</p><h2>${esc(mTitle(nk))}</h2>${d[0]?`<p>${linkify(key(d[0]))}</p>`:''}${people(w)}${d[1]?`<details class="tip"><summary>Leggi il consiglio</summary><p>${linkify(key(d[1]))}</p></details>`:''}<div class="btns"><button class="btn" data-a="mdone" data-k="${nk}">Segna fatta</button></div><p class="gn">Nel gioco si chiama ${esc(mName(nk))}. Fatte <span class="num">${n}</span> missioni su <span class="num">${tot}</span>.</p></section>`}
+  h+=`<section class="now"><h2>${esc(mTitle(nk))}</h2>${d[0]?`<p>${linkify(key(d[0]))}</p>`:''}${people(w)}${d[1]?`<details class="tip"><summary>Leggi il consiglio</summary><p>${linkify(key(d[1]))}</p></details>`:''}<div class="btns"><button class="btn" data-a="mdone" data-k="${nk}">Segna fatta</button></div><p class="gn">Capitolo ${c+1}, missione <span class="num">${n+1}</span> di <span class="num">${tot}</span>. Nel gioco si chiama ${esc(mName(nk))}.</p></section>`}
  else h+=`<section class="now"><h2>Storia completata</h2><p>Restano le secondarie e la raccolta.</p></section>`;
  const L=lastDone(3);if(L.length)h+=sec('Dove eri rimasto')+`<ol class="recap">${L.map(k=>`<li><button data-a="mopen" data-k="${k}">${faces(mWho(k),'missioni')}<span><b>${esc(mTitle(k))}</b><em>${esc(key(dsc(k)[0]||''))}</em></span></button></li>`).join('')}</ol><button class="more" data-a="tostory">Rileggi tutta la storia</button>`;
  const risk=ITEMS.filter(s=>state(s)==='risk');
@@ -105,10 +105,11 @@ function renderRaccolta(){if((!racc||racc==='auto'||racc==='attivita')&&!MD){$('
 const vRow=p=>{const who=/\((\w+)'s request\)/.exec(p[4]);return line({id:p[0],done:S.found[p[0]],plan:S.plan['pt:'+p[0]],check:'vfound',open:'vopen',icon:'auto',t:p[4].replace(/ \((\w+)'s request\)/,''),who:who&&PEOPLE[who[1].toLowerCase()]?[who[1].toLowerCase()]:[],s:[who?'La vuole '+who[1]:'',whereIs(p[2],p[3])].filter(Boolean).join(', ')})};
 const cRow=c=>{const k=CARD[c.pt]||['',''];return line({id:c.pt,done:S.found[c.pt],plan:S.plan['pt:'+c.pt],check:'vfound',open:'vopen',icon:'auto',color:k[0],t:k[1]||c.n,s:c.w,w:c.from||''})};
 function auto(){const k=['prendere','collezioni','richieste'].includes(S.autoTab)?S.autoTab:'prendere',all=vPts();let h=seg([['prendere','Da prendere'],['collezioni','Collezioni'],['richieste','Richieste']],k,'atab').replace('seg','seg two');
- if(k==='prendere'){const C=CARDS(),late=c=>c.from||c.trk==='Avanzato',late4=curCh()<3;
+ if(k==='prendere'){const C=[...ARMOR,...PICKS],late=c=>c.from||c.trk==='Avanzato',late4=curCh()<3;
+  h+=sec('Per i colpi, con spazio per le borse')+`<div class="list">${TRUCKS.map(cRow).join('')}</div>`;
   [['Puoi tenerle subito',C.filter(c=>!late(c)&&c.trk)],['Localizzatore da verificare',C.filter(c=>!late(c)&&!c.trk)],[late4?'Meglio dal capitolo 4':'Con localizzatore avanzato',C.filter(late)]].forEach(([t,l])=>{if(l.length)h+=sec(t)+`<div class="list">${l.map(cRow).join('')}</div>`});
   const r=all.filter(p=>/no tracker|without a tracker|tracker: none/i.test(p[6]||''));if(r.length)h+=sec('Altre senza localizzatore')+`<div class="list">${r.map(vRow).join('')}</div>`;
-  h+=`<p class="foot">Tocca un'auto per vedere quanto costa registrarla e come prenderla. Se è blindata, non cambiare vetri e gomme finché non sai che la protezione resta.</p>`}
+  h+=`<p class="foot">Tocca un'auto per vedere quanto costa registrarla e come prenderla. Se è blindata, non cambiare vetri e gomme finché non sai che la protezione resta.</p><p class="foot top">I monster truck, secondo le guide, non si possono registrare. Per un pick-up alto da tenere, registralo e poi montaci le sospensioni rialzate da Wasteland Off-Road, a nord di Port Gellhorn (Pro Builds, Wheel Kits).</p>`}
  else if(k==='collezioni'){const sets={};all.forEach(p=>{const s=vSet(p);if(s)(sets[s]=sets[s]||[]).push(p)});const rest=all.filter(p=>p[0].startsWith('standout-vehicle')&&!vSet(p));if(rest.length)sets['Altri veicoli particolari']=rest;
   Object.keys(sets).forEach(n=>{const l=sets[n],o=S.autoSet===n;h+=`<section class="chap ${o?'open':''}"><button class="chaph" aria-expanded="${o}" data-a="aset" data-k="${esc(n)}"><span><b>${esc(n)}</b><em class="num">${l.filter(p=>S.found[p[0]]).length} su ${l.length}</em></span>${ic('next','turn')}</button>${o?`<div class="list">${l.map(vRow).join('')}</div>`:''}</section>`})}
  else h+=`<div class="list">${all.filter(p=>p[0].startsWith('vehicle-request')).map(vRow).join('')}</div>`;
@@ -121,12 +122,15 @@ function openMission(k){const [c,i]=k.split('.').map(Number),d=dsc(k),done=!!S.d
  if(!done&&k!==nextKey()&&!S.rev['m'+k]){S.rev['m'+k]=1;save();render(cur)}
  const L=done?ITEMS.filter(s=>state(s)!=='done'&&state(s)!=='lost'&&!veiled(s)&&iWho(s).some(p=>mWho(k).includes(p)&&p!=='jason'&&p!=='lucia')).slice(0,4):[];
  sheet(`<h3>${esc(mTitle(k))}</h3><p class="where">Capitolo ${c+1}. Nel gioco: ${esc(CH[c].m[i])}</p>${PNR[k]&&!done?`<div class="tags"><span class="tag risk">Dopo questa non si torna indietro</span></div>`:''}${d[0]?`<p>${linkify(key(d[0]))}</p>`:''}${people(mWho(k))}${d[1]&&!done?`<h4>Consiglio</h4><p>${linkify(key(d[1]))}</p>`:''}${L.length?`<h4>Puoi ancora fare con loro</h4><div class="list">${L.map(itemRow).join('')}</div>`:''}<div class="btns"><button class="btn ${done?'soft':''}" data-a="mdone" data-k="${k}">${done?'Non è ancora fatta':'Segna fatta'}</button></div>`)}
-function toggleMission(k){lastT=k;
- if(S.done[k]){delete S.done[k];Sound.play('todo');save();closeSheet();renderAll();return}
- const doit=()=>{S.done[k]=Date.now();const c=+k.split('.')[0];Sound.play(chDone(c)===CH[c].m.length?'goal':'done');save();closeSheet(true);renderAll();doneCard(mTitle(k));toast('Fatta: '+mTitle(k),()=>{delete S.done[k];save();renderAll()})};
+let mBusy=0;
+function toggleMission(k,b){if(mBusy)return;lastT=k;
+ if(S.done[k]){delete S.done[k];Sound.play('todo');save();closeSheet(true);flow(renderAll,{done:false,hold:0});return}
+ const doit=b=>{S.done[k]=Date.now();save();const c=+k.split('.')[0],fin=chDone(c)===CH[c].m.length,big=b&&b.classList.contains('btn');Sound.play(fin?'goal':'mission');
+  const run=()=>{mBusy=0;if(fin)finale(c,b);const card=cur==='oggi'&&$('v-oggi').querySelector('.now'),r=card&&card.getBoundingClientRect(),vis=!fin&&card&&r.bottom>140&&!sheetOn();closeSheet(true);lastT=k;flow(renderAll,{skip:q=>q==='x:now'||q==='x:tip'||(vis&&q==='l:'+k)});if(vis)cardAway(card,r);if(!fin)toast('Fatta: '+mTitle(k),()=>{delete S.done[k];save();lastT='';flow(renderAll)})};
+  if(big&&!RM()){mBusy=1;b.classList.add('did');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.8 4.8L19 7.5"/></svg>';setTimeout(run,fin?260:430)}else run()};
  if(PNR[k]){const lose=ITEMS.filter(s=>fields(s).until===k&&state(s)!=='done');
-  if(lose.length){sheet(`<h3>Prima di andare avanti</h3><p>Se vai avanti queste si perdono per sempre:</p><div class="list">${lose.map(itemRow).join('')}</div><div class="btns"><button class="btn" data-a="sheetx">Torno a farle</button><button class="btn soft" id="pnrGo">Vado avanti</button></div>`);$('pnrGo').onclick=doit;Sound.play('glass');return}}
- doit()}
+  if(lose.length){hush=1;sheet(`<h3>Prima di andare avanti</h3><p>Se vai avanti queste si perdono per sempre:</p><div class="list">${lose.map(itemRow).join('')}</div><div class="btns"><button class="btn" data-a="sheetx">Torno a farle</button><button class="btn soft" id="pnrGo">Vado avanti</button></div>`);hush=0;$('pnrGo').onclick=e=>doit(e.currentTarget);Sound.play('warn');return}}
+ doit(b)}
 function spot(s){const p=pinsFor(s).find(p=>!p.pending);if(p)return p;return locate(s.pl)||(iWho(s)[0]&&locate(PEOPLE[iWho(s)[0]][4]))}
 function openItem(id,stop){const s=IT[id],st=state(s),f=fields(s);
  if(veiled(s)){sheet(`<h3>Missione futura</h3><p class="where">Si sblocca nel capitolo ${s.ch+1}</p><p>Resta coperta per non rovinarti la sorpresa.</p><div class="btns"><button class="btn soft" data-a="reveal" data-id="${s.id}">Mostra comunque</button></div>`);return}
@@ -157,7 +161,7 @@ function renderAltro(){const k=S.more;let h=head(MORE.find(m=>m[0]===k)[1],{back
  const plat=seg([['ps','PlayStation'],['xb','Xbox']],S.plat,'plat').replace('seg','seg two');
  if(k==='trucchi'){h+=plat+`<p class="foot top">Apri il telefono, tieni ${esc(key('L1'))} e premi ${esc(key('R1'))}, poi inserisci la sequenza. Secondo le guide si sbloccano dopo la storia, ognuno con la sua sfida, e disattivano trofei e salvataggi per quella sessione.</p>`;
   CHEATS.forEach(g=>{h+=sec(g.g)+`<div class="list">${g.l.map(x=>`<div class="row tall">${chk(x[0],S.cheat[x[0]],0,'cheat','Sbloccato: '+x[0],'k')}<div class="main"><span class="t">${esc(x[0])}</span><span class="s">${[x[4],x[2]?'Si sblocca con: '+x[2]:''].filter(Boolean).map(esc).join('. ')}</span><span class="arrows" aria-label="${x[1].split('').map(z=>({U:'su',D:'giù',L:'sinistra',R:'destra'}[z]||z)).join(', ')}">${arrows(x[1])}</span></div></div>`).join('')}</div>`})}
- else if(k==='comandi'){h+=plat;CMDS.forEach(g=>{h+=sec(g.g)+`<div class="list">${g.l.map(x=>`<div class="row"><span class="main cmd">${esc(x[0])}</span><kbd>${esc(key(x[1]))}</kbd></div>`).join('')}</div>`})}
+ else if(k==='comandi'){h+=plat+sec('Guidare meglio','',`<p class="foot top">Da cambiare nelle impostazioni del gioco.</p>`)+`<div class="list">${DRIVE.map(d=>`<div class="row set"><span class="main cmd"><span class="t">${esc(d[0])}</span><span class="s">${esc(d[1])}. ${esc(d[4])}</span></span><span class="chg num"><s>${esc(d[2])}</s><b>${esc(d[3])}</b></span></div>`).join('')}</div>`;CMDS.forEach(g=>{h+=sec(g.g)+`<div class="list">${g.l.map(x=>`<div class="row"><span class="main cmd">${esc(x[0])}</span><kbd>${esc(key(x[1]))}</kbd></div>`).join('')}</div>`})}
  else if(k==='cento'){REQ.forEach(g=>{h+=sec(g.g)+`<div class="list">${g.l.map(x=>{const v=S.req[x[0]]||0;return`<div class="row"><span class="main cmd ${v>=x[2]?'full':''}">${esc(x[1])}</span><div class="stepper"><button data-a="req" data-k="${x[0]}" data-d="-1" aria-label="Togli uno">−</button><span class="num">${v.toLocaleString('it')}/${x[2].toLocaleString('it')}</span><button data-a="req" data-k="${x[0]}" data-d="1" aria-label="Aggiungi uno">+</button></div></div>`}).join('')}</div>`})}
  else{const a=window.LeoSync?LeoSync.status():{ready:false},sw=(on,act,t)=>`<div class="row"><span class="main cmd">${t}</span><button class="sw ${on?'on':''}" role="switch" aria-checked="${!!on}" data-a="${act}" aria-label="${t}"></button></div>`;
   h+=sec('Account');
@@ -171,15 +175,15 @@ function renderAltro(){const k=S.more;let h=head(MORE.find(m=>m[0]===k)[1],{back
  $('v-altro').innerHTML=h}
 
 /* ---------- cerca ovunque ---------- */
-const HINT=['chi compra i gioielli','da non perdere','cosa mi manca per la salute','auto da tenere','casseforti','blindate'];
-function openFind(){Sound.play('open');loadMap().then(()=>{if($('find').classList.contains('on')&&$('fq').value)findRun()});$('find').classList.add('on');$('fq').value='';findRun();$('fq').focus()}
-function closeFind(){if(!$('find').classList.contains('on'))return;$('find').classList.remove('on');$('fq').blur();lastT=''}
+const HINT=['chi compra i gioielli','da non perdere','cosa mi manca per la salute','auto da tenere','furgoni per i colpi','casseforti','blindate'];
+function openFind(b){Sound.play('find');const q=b&&b.getBoundingClientRect();$('find').style.setProperty('--fx',(q?Math.min(innerWidth-40,q.left+q.width/2):innerWidth/2)+'px');$('find').style.setProperty('--fy',(q?q.top+q.height/2:0)+'px');loadMap().then(()=>{if($('find').classList.contains('on')&&$('fq').value)findRun()});$('find').classList.add('on');lock();$('fq').value='';findRun();$('fq').focus()}
+function closeFind(){if(!$('find').classList.contains('on'))return;$('find').classList.remove('on');$('fq').blur();lock();lastT=''}
 function findRun(){const raw=$('fq').value,q=norm(raw).trim();if(!q){$('fr').innerHTML=`<div class="hints">${HINT.map(t=>`<button data-a="hint" data-k="${t}">${t}</button>`).join('')}</div>`;return}
  const R=query(raw),w=(a=>a.filter(x=>!/^(chi|che|il|lo|la|le|gli|un|una|di|del|della|da|per|con|dove|come|mi|ho|in|a|i)$/.test(x)))(q.split(/\s+/)).filter(x=>x.length>1),hit=t=>{t=norm(t);return w.length>0&&w.every(x=>t.includes(x))};
  const items=[...new Set([...R.items,...ITEMS.filter(s=>!veiled(s)&&hit(s.n+' '+iTitle(s)+' '+iWho(s).map(pName).join(' ')+' '+s.g+' '+(s.pl||'')+' '+(s.code||'')))])];
  const mis=[];CH.forEach((c,ci)=>c.m.forEach((m,i)=>{const k=ci+'.'+i;if((S.done[k]||k===nextKey()||S.rev['m'+k])&&hit(m+' '+mTitle(k)+' '+mWho(k).map(pName).join(' ')))mis.push(line({id:k,attr:'k',done:S.done[k],check:'mdone',open:'mopen',t:mTitle(k),who:mWho(k),icon:'missioni',s:'Capitolo '+(ci+1)}))}));
  const cars=MD?(R.pts?R.pts.map(i=>MD.byId[i]).filter(Boolean):vPts().filter(p=>hit(p[4]+' '+((CARD[p[0]]||[])[1]||'')))):[],cheats=[];CHEATS.forEach(g=>g.l.forEach(x=>{if(hit(x[0]+' '+(x[4]||'')))cheats.push(`<div class="row tall"><div class="main"><span class="t">${esc(x[0])}</span>${x[4]?`<span class="s">${esc(x[4])}</span>`:''}<span class="arrows">${arrows(x[1])}</span></div></div>`)}));
- const cmds=[];CMDS.forEach(g=>g.l.forEach(x=>{if(hit(x[0]))cmds.push(`<div class="row"><span class="main cmd">${esc(x[0])}</span><kbd>${esc(key(x[1]))}</kbd></div>`)}));
+ const cmds=[];if(hit('impostazioni guida guidare sterzo telecamera auto'))DRIVE.forEach(d=>cmds.push(`<div class="row"><span class="main cmd"><span class="t">${esc(d[0])}</span><span class="s">${esc(d[1])}</span></span><span class="chg num"><s>${esc(d[2])}</s><b>${esc(d[3])}</b></span></div>`));CMDS.forEach(g=>g.l.forEach(x=>{if(hit(x[0]))cmds.push(`<div class="row"><span class="main cmd">${esc(x[0])}</span><kbd>${esc(key(x[1]))}</kbd></div>`)}));
  const pl=MD?[...MD.places.map(p=>p[0]),...MD.hoods.map(x=>x.n),...MD.districts.map(d=>d.n)].filter(hit).filter((n,i,a)=>a.indexOf(n)===i).slice(0,6).map(n=>`<div class="row"><button class="main" data-a="where" data-id="${esc(n)}">${tile('mappin')}<span class="tx"><span class="t">${esc(n)}</span>${PLACES[n]?`<span class="s">${esc(PLACES[n])}</span>`:''}</span></button></div>`):[];
  const pts=MD&&!R.kinds.length?MD.pts.filter(p=>MD.kinds[p[1]].k!=='vehicle'&&hit(p[4])).slice(0,12).map(p=>line({id:p[0],done:S.found[p[0]],plan:S.plan['pt:'+p[0]],check:'vfound',open:'popen',t:p[4],s:MD.kinds[p[1]].n})):[];
  const ppl=Object.keys(PEOPLE).filter(i=>met(i)&&hit([PEOPLE[i][0],PEOPLE[i][1],PEOPLE[i][2],...(PEOPLE[i][5]||[])].join(' ')));

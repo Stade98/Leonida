@@ -16,8 +16,21 @@ const PICKS=[
  {pt:'standout-vehicle-235',n:'Progen Honeycomb Emerus',w:"Dolos Exotic Car Rental a Crosstown, di fronte all'ospedale",reg:'59.900 $',trk:'Avanzato',kc:true,set:'Ultra-Luxe',how:"Supercar nera e gialla a nido d'ape. "+ADV},
  {pt:'standout-vehicle-130',n:'Progen Seaspray Emerus',w:'Garage di una casa sulla punta nord-ovest di Capri',reg:'59.900 $',trk:'Avanzato',kc:true,set:'Stock Car',how:"Emerus da gara azzurra e arancione. "+ADV},
  {pt:'standout-vehicle-215',n:'Piccia Dragon Gate Furia',w:'Ingresso di un hotel a Ocean Beach',reg:'66.250 $ (da confermare)',from:'Dal capitolo 4',trk:'Standard o avanzato',set:'Ultra-Luxe',how:"Compare solo dal capitolo 4 e non sempre: se non c'è, riprova più tardi. Le guide danno un localizzatore standard o avanzato, quindi scansionala prima. Il prezzo è incerto: 66.250 $ per una guida, 36.000 $ per il video."}];
-const CARDS=()=>[...ARMOR,...PICKS],cardOf=id=>CARDS().find(c=>c.pt===id);
-const facts=c=>`<dl class="facts"><div><dt>Registrazione</dt><dd>${esc(c.reg)}</dd></div><div><dt>Localizzatore</dt><dd>${c.trk||'Da verificare con WAiNK'}</dd></div>${c.kc===undefined?'':`<div><dt>Clonatore di chiavi</dt><dd>${c.kc?'Serve':'Non serve'}</dd></div>`}${c.prot?`<div><dt>Protezione</dt><dd>${esc(c.prot)}</dd></div>`:''}</dl>`;
+/* impostazioni di guida: [voce, percorso, di base, prova con, perché] */
+const DRIVE=[
+ ['Altezza della telecamera','Camera, Land & Water Vehicles, Height','Medium','High','Vedi prima le auto che arrivano.'],
+ ['Zona morta della levetta sinistra','Controller, Deadzone (Left Stick)','4','7','L\'auto sbanda e scatta di meno. Qui le guide si dividono: altre consigliano 0-2 per uno sterzo più pronto. Se con 7 lo senti lento, vai in giù.'],
+ ['Velocità della visuale','Controller, Aim & Look Sensitivity, Horizontal','7','3-5','La telecamera non strattona quando ti guardi intorno.'],
+ ['Resistenza dei grilletti','Controller, solo PS5','Attiva','Spenta','Il grilletto dell\'acceleratore non si indurisce più a metà corsa.'],
+ ['Scene rallentate degli incidenti','Camera, Cinematic, Vehicle Crash Frequency','3','0','Non perdi il controllo mentre parte la ripresa.']];
+/* da carico: contano i posti per le borse del bottino */
+const TRUCKS=[
+ {pt:'standout-vehicle-025',n:'Vapid Smuggler Caracara',w:'Brooks Boatworks, nord di Port Gellhorn',reg:'5.550 $',trk:'Nessuno',kc:false,bags:6,how:"È aperta, senza allarme, nel cortile del cantiere nautico. Prima però devi liberarlo dagli uomini della Kolt & Associates. È la più veloce tra quelle da carico e la migliore fuori strada. Se speroni troppo, le ruote davanti si incastrano nei parafanghi."},
+ {pt:'standout-vehicle-069',n:'Vapid Rumpo',w:'Apollo Aggregates, fienile rosso a est di Hamlet',reg:'2.500 $',trk:'Nessuno',kc:false,bags:10,how:"Aperto e senza allarme, nel magazzino. Porta più borse di un pick-up ma è lento: va bene per un colpo tranquillo, non per una fuga."},
+ {pt:'standout-vehicle-082',n:'Bravado Tropic Dawn Youga',w:'New Wave Customs, nord di Key Lento',reg:'3.200 $',trk:'Nessuno',kc:false,bags:10,how:"Contro il muro dentro il magazzino di Dolphin Drive. Aperto, senza allarme, non serve nessun attrezzo. È lento."},
+ {pt:'standout-vehicle-084',n:'Vapid Shrimp and Save Shifter',w:'Ristorante Shrimp and Save, sud di Key Lento',reg:'Da verificare',trk:'Standard',kc:false,bags:10,how:"Parcheggiato davanti al ristorante. È chiuso e con l'allarme: serve lo Slim Jim. Il localizzatore si gestisce in un Pay 'n' Spray."}];
+const CARDS=()=>[...ARMOR,...PICKS,...TRUCKS],cardOf=id=>CARDS().find(c=>c.pt===id);
+const facts=c=>`<dl class="facts"><div><dt>Registrazione</dt><dd>${esc(c.reg)}</dd></div><div><dt>Localizzatore</dt><dd>${c.trk||'Da verificare con WAiNK'}</dd></div>${c.kc===undefined?'':`<div><dt>Clonatore di chiavi</dt><dd>${c.kc?'Serve':'Non serve'}</dd></div>`}${c.bags||c.pt==='standout-vehicle-048'?`<div><dt>Borse che ci stanno</dt><dd>${c.bags||6}</dd></div>`:''}${c.prot?`<div><dt>Protezione</dt><dd>${esc(c.prot)}</dd></div>`:''}</dl>`;
 const vPts=()=>MD.pts.filter(p=>p[1]===MD.kinds.findIndex(k=>k.k==='vehicle'));
 const vSet=p=>{const cd=PICKS.find(c=>c.pt===p[0]);if(cd)return cd.set;const m=/^Set: ([^;]+)/.exec(p[6]||'');return m?m[1]:null};
 const vArea=p=>{const d=MD.districts[p[7]];return d?d.n:''};
