@@ -1,6 +1,6 @@
 /* ================= MAPPA ================= */
 let MD=null,mapP=null,VEC=null,vecP=null;
-function loadMap(){if(mapP)return mapP;mapP=fetch('map.json').then(r=>r.json()).then(d=>{MD=d;MD.byId={};MD.pts.forEach(p=>MD.byId[p[0]]=p);PICKS.forEach(c=>{if(MD.byId[c.pt])MD.byId[c.pt][4]=c.n})});vecP=fetch('vec.json').then(r=>r.json()).then(d=>{const Q=d.Q,dec=a=>{const f=new Float32Array(a.length);let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];f[i]=x/Q;f[i+1]=y/Q}return f};VEC={};for(const k in d)if(k!=='Q')VEC[k]=d[k].map(e=>({b:e[0],r:e.slice(1).map(dec)}));vtc.clear();drawMap();if(cur==='oggi')drawHero()});return mapP}
+function loadMap(){if(mapP)return mapP;mapP=fetch('map.json').then(r=>r.json()).then(d=>{MD=d;MD.byId={};MD.pts.forEach(p=>MD.byId[p[0]]=p);PICKS.forEach(c=>{if(MD.byId[c.pt])MD.byId[c.pt][4]=c.n})});vecP=fetch('vec.json').then(r=>r.json()).then(d=>{const Q=d.Q,dec=a=>{const f=new Float32Array(a.length);let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];f[i]=x/Q;f[i+1]=y/Q}return f};VEC={};for(const k in d)if(k!=='Q')VEC[k]=d[k].map(e=>({b:e[0],r:e.slice(1).map(dec)}));vtc.clear();drawMap();if(cur==='oggi')drawHero();drawMini()});return mapP}
 const MV={s:1,tx:0,ty:0,w:0,h:0,dpr:1,ctx:null,sel:null,hits:[]};
 const BOUNDS={x0:180,y0:180,x1:640,y1:800};
 const kindOn=k=>{const v=S.mapKinds[k.k];return v===undefined?!!k.on:v};
@@ -66,7 +66,7 @@ function paint(){const c=$('mapCv');if(!c||cur!=='mappa')return;const g=c.getCon
    const R=foc?15:st==='done'||st==='lost'?9:12;g.beginPath();g.arc(X,Y+1.5,R+2.5,0,7);g.fillStyle='rgba(27,34,51,.18)';g.fill();g.beginPath();g.arc(X,Y,R+2.5,0,7);g.fillStyle=VST.pin;g.fill();g.beginPath();g.arc(X,Y,R,0,7);g.fillStyle=col;g.fill();
    if(pl){g.beginPath();g.arc(X,Y,R+6,0,7);g.lineWidth=2.5;g.strokeStyle=VST.plan;g.stroke()}
    g.fillStyle=VST.on;g.font=`700 ${R>11?13:11}px "Instrument Sans",sans-serif`;if(st==='done'){g.beginPath();g.moveTo(X-3.6,Y+.4);g.lineTo(X-.9,Y+3.2);g.lineTo(X+4,Y-3);g.lineWidth=2.2;g.lineCap='round';g.strokeStyle=VST.on;g.stroke()}else g.fillText(p.stop?p.stop.n:st==='risk'?'!':'',X,Y+.5);
-   if(foc||s>1.7||st==='risk'||pins.length<=6){const lab=veiled(p.item)?'Missione futura':p.item.n;g.font='600 12.5px "Instrument Sans",sans-serif';const w=g.measureText(lab).width+16,ly=Y-R-17;if(!lu.some(u=>Math.abs(u[0]-X)<(u[2]+w)/2+2&&Math.abs(u[1]-ly)<24)){lu.push([X,ly,w]);g.fillStyle=VST.pill;g.beginPath();if(g.roundRect)g.roundRect(X-w/2,ly-11,w,22,11);else g.rect(X-w/2,ly-11,w,22);g.fill();g.fillStyle=VST.pillT;g.fillText(lab,X,ly+.5)}}
+   if(foc||s>1.7||st==='risk'||pins.length<=6){const lab=veiled(p.item)?'Missione futura':iTitle(p.item);g.font='600 12.5px "Instrument Sans",sans-serif';const w=g.measureText(lab).width+16,ly=Y-R-17;if(!lu.some(u=>Math.abs(u[0]-X)<(u[2]+w)/2+2&&Math.abs(u[1]-ly)<24)){lu.push([X,ly,w]);g.fillStyle=VST.pill;g.beginPath();if(g.roundRect)g.roundRect(X-w/2,ly-11,w,22,11);else g.rect(X-w/2,ly-11,w,22);g.fill();g.fillStyle=VST.pillT;g.fillText(lab,X,ly+.5)}}
    MV.hits.push([X,Y,{pin:p},R+6])})}
  g.textBaseline='alphabetic'}
 
@@ -85,9 +85,9 @@ let mapInit=false;
 function mapEnter(ctx){loadMap().then(()=>{sizeCv();if(!mapInit){mapInit=true;const v=viewFor(BOUNDS.x0+30,BOUNDS.y0+20,BOUNDS.x1-40,BOUNDS.y1-20);MV.s=v.s;MV.tx=MV.w/2-v.cx*v.s;MV.ty=MV.h/2-v.cy*v.s;bindGestures()}
  MV.ctx=ctx||null;MV.sel=null;renderBar();
  if(ctx){let pts=[];(ctx.items||[]).forEach(it=>pinsFor(it).forEach(p=>{if(!p.pending)pts.push([p.x,p.y])}));if(ctx.pts)ctx.pts.forEach(id=>{const p=MD.byId[id];if(p)pts.push([p[2],p[3]])});
-  if(ctx.focusPt){const p=MD.byId[ctx.focusPt];if(p){flyTo({s:clampS(Math.max(MV.s,6)),cx:p[2],cy:p[3],oy:-(MV.h*.2)},850);setTimeout(()=>openVehicle(p),520);return}}
+  if(ctx.focusPt){const p=MD.byId[ctx.focusPt];if(p){flyTo({s:clampS(Math.max(MV.s,6)),cx:p[2],cy:p[3],oy:-(MV.h*.2)},850);setTimeout(()=>deep(()=>openVehicle(p)),520);return}}
   if(ctx.kinds&&!(ctx.items&&ctx.items.length))MD.pts.forEach(p=>{if(ctx.kinds.includes(MD.kinds[p[1]].k))pts.push([p[2],p[3]])});
-  if(ctx.focus){const it=IT[ctx.focus],p=pinsFor(it)[0];if(p&&!p.pending){const s=clampS(Math.max(MV.s,p.r?3.2:5));flyTo({s,cx:p.x,cy:p.y,oy:-(MV.h*.2)},850);setTimeout(()=>openItem(it.id,p.stop),520);return}}
+  if(ctx.focus){const it=IT[ctx.focus],p=pinsFor(it)[0];if(p&&!p.pending){const s=clampS(Math.max(MV.s,p.r?3.2:5));flyTo({s,cx:p.x,cy:p.y,oy:-(MV.h*.2)},850);setTimeout(()=>deep(()=>openItem(it.id,p.stop)),520);return}}
   if(pts.length){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);flyTo(viewFor(Math.min(...xs)-6,Math.min(...ys)-6,Math.max(...xs)+6,Math.max(...ys)+6),800);return}}
  drawMap()})}
 function bindGestures(){const c=$('mapCv'),P=new Map();let last=null,vel=[0,0],tStart=0,moved=0,pinch=null,lastTap=0,inert=null;
@@ -107,9 +107,9 @@ function bindGestures(){const c=$('mapCv'),P=new Map();let last=null,vel=[0,0],t
  $('mapLayers').onclick=openLayers}
 function tap(x,y){let best=null,bd=1e9;MV.hits.forEach(([X,Y,o,r])=>{const d=Math.hypot(X-x,Y-y);if(d<(r||18)&&d<=bd){bd=d;best=o}});
  if(!best){closeSheet();return}
- if(best.pin){const p=best.pin;MV.ctx.focus=p.item.id;drawMap();openItem(p.item.id,p.stop)}else if(MD.kinds[best.pt[1]].k==='vehicle')openVehicle(best.pt);else openPoint(best.pt)}
-function openPoint(p){if(!p)return;if(MD.kinds[p[1]].k==='vehicle'){openVehicle(p);drawMap();return}MV.sel=p[0];drawMap();const k=MD.kinds[p[1]],d=MD.districts[p[7]],safe=SAFES.find(x=>(x[4]||[]).includes(p[0])),fd=!!S.found[p[0]],id=esc(p[0]);
- sheet(`<h3>${esc(p[4])}</h3><p class="where">${esc([p[5]||k.n,d&&d.n].filter(Boolean).join(', '))}</p>${safe&&safe[3]?codeBox(safe[1]):''}${p[6]?`<p>${esc(p[6])}</p>`:''}${acts({done:fd,doneA:'ptfound',doneT:'Trovato',plan:!!S.plan['pt:'+p[0]],planA:'ptplan',id})}`)}
+ if(best.pin){const p=best.pin;MV.ctx.focus=p.item.id;drawMap();closeSheet(true);deep(()=>openItem(p.item.id,p.stop))}else{closeSheet(true);deep(()=>openPoint(best.pt))}}
+function openPoint(p){if(!p)return;if(MD.kinds[p[1]].k==='vehicle'){openVehicle(p);drawMap();return}MV.sel=p[0];drawMap();const k=MD.kinds[p[1]],safe=SAFES.find(x=>(x[4]||[]).includes(p[0])),id=esc(p[0]);
+ sheet(`<h3>${esc(p[4])}</h3><p class="where">${esc(p[5]||k.n)}</p>${safe&&safe[3]?codeBox(safe[1]):''}${p[6]?`<p>${linkify(p[6])}</p>`:''}${mini(p[2],p[3],'',id)}${acts({done:!!S.found[p[0]],doneA:'ptfound',doneT:'Trovato',plan:!!S.plan['pt:'+p[0]],planA:'ptplan',id})}`)}
 function openLayers(){sheet(`<h3>Cosa mostrare sulla mappa</h3><div class="kinds">${MD.kinds.map((k,i)=>{const n=MD.pts.filter(p=>p[1]===i).length,on=kindOn(k);return`<button class="${on?'on':''}" aria-pressed="${on}" data-a="kind" data-k="${k.k}"><i style="background:${k.c}"></i>${esc(k.n)}<span class="num">${n}</span></button>`}).join('')}</div>`)}
 
 /* barra in alto: ricerca e contesto */
@@ -138,17 +138,22 @@ function search(q){const R=query(q),words=R.words,items=R.items.filter(s=>pinsFo
  const pl=[...MD.places.map(p=>({n:p[0],x:p[1],y:p[2],z:9})),...MD.hoods.map(h=>({n:h.n,x:h.x,y:h.y,z:3.5})),...MD.districts.map(d=>({n:d.n,x:d.x,y:d.y,z:1.8}))].find(p=>words.length&&words.every(w=>norm(p.n).includes(w)));
  if(pl){Sound.play('comment');MV.ctx=null;renderBar();flyTo({s:pl.z,cx:pl.x,cy:pl.y},850);return}
  const pt=MD.pts.find(p=>words.length&&words.every(w=>norm(p[4]).includes(w)));
- if(pt){Sound.play('comment');MV.ctx=null;renderBar();flyTo({s:6,cx:pt[2],cy:pt[3],oy:-(MV.h*.2)},850);setTimeout(()=>openPoint(pt),520);return}
+ if(pt){Sound.play('comment');MV.ctx=null;renderBar();flyTo({s:6,cx:pt[2],cy:pt[3],oy:-(MV.h*.2)},850);setTimeout(()=>deep(()=>openPoint(pt)),520);return}
  MV.ctx=null;MV.note='Niente sulla mappa con queste parole';Sound.play('todo');renderBar()}
+
+/* ritaglio di mappa dentro le schede */
+function drawMini(){document.querySelectorAll('.mini canvas').forEach(c=>{if(!MD||!VEC)return;const W=c.clientWidth,H=c.clientHeight,d=Math.min(2,devicePixelRatio||1),x=+c.dataset.x,y=+c.dataset.y,r=+c.dataset.r,s=1.7,TX=W/2-x*s,TY=H*.46-y*s;if(!W)return;c.width=W*d;c.height=H*d;const g=c.getContext('2d');drawVec(g,s*d,TX*d,TY*d,W*d,H*d,s);g.setTransform(d,0,0,d,0,0);
+  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const u=[[W/2,H*.46,26]];[...MD.districts,...MD.hoods].forEach(h=>{const X=h.x*s+TX,Y=h.y*s+TY;g.font='600 13px "Instrument Sans",sans-serif';const w=g.measureText(h.n).width/2;if(X-w<6||X+w>W-6||Y<12||Y>H-14||u.some(q=>Math.abs(q[0]-X)<q[2]+w+4&&Math.abs(q[1]-Y)<19))return;u.push([X,Y,w]);g.lineWidth=3.5;g.strokeStyle=VST.halo;g.strokeText(h.n,X,Y);g.fillStyle=VST.place;g.fillText(h.n,X,Y)});
+  const X=W/2,Y=H*.46;if(r){g.beginPath();g.arc(X,Y,Math.max(14,r*s),0,7);g.fillStyle=VST.plan+'33';g.fill()}g.beginPath();g.arc(X,Y,11,0,7);g.fillStyle=VST.pin;g.fill();g.beginPath();g.arc(X,Y,8,0,7);g.fillStyle=VST.plan;g.fill()})}
 
 /* anteprima viva: il pezzo di Leonida dove si trovano le cose da fare */
 let heroC=null,heroK='';
 function drawHero(){const box=$('hero');if(!box||!MD||!VEC)return;const W=box.clientWidth,H=box.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!W)return;
- const pins=[...todayItems().map(it=>({id:it.id,n:it.n,risk:state(it)==='risk',a:'iopen',p:pinsFor(it).find(p=>!p.pending)})),...planPts().map(i=>MD.byId[i]).filter(Boolean).map(p=>({id:p[0],n:p[4],a:'popen',p:{x:p[2],y:p[3]}}))].filter(x=>x.p);
+ const pins=[...todayItems().map(it=>({id:it.id,n:iTitle(it),risk:state(it)==='risk',a:'iopen',p:pinsFor(it).find(p=>!p.pending)})),...planPts().map(i=>MD.byId[i]).filter(Boolean).map(p=>({id:p[0],n:(CARD[p[0]]||[])[1]||p[4],a:'popen',p:{x:p[2],y:p[3]}}))].filter(x=>x.p);
  let v={s:2.3,cx:500,cy:490};
- if(pins.length){const xs=pins.map(x=>x.p.x),ys=pins.map(x=>x.p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);v={s:Math.max(.62,Math.min(4.5,(W-110)/Math.max(1,x1-x0),(H-190)/Math.max(1,y1-y0))),cx:(x0+x1)/2,cy:(y0+y1)/2}}
- const cyS=H*.53,TX=W/2-v.cx*v.s,TY=cyS-v.cy*v.s,k=[W,H,v.s.toFixed(2),v.cx|0,v.cy|0,THEME].join();
+ if(pins.length){const xs=pins.map(x=>x.p.x),ys=pins.map(x=>x.p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);v={s:Math.max(.62,Math.min(4.5,(W-110)/Math.max(1,x1-x0),(H-120)/Math.max(1,y1-y0))),cx:(x0+x1)/2,cy:(y0+y1)/2}}
+ const cyS=H*.47,TX=W/2-v.cx*v.s,TY=cyS-v.cy*v.s,k=[W,H,v.s.toFixed(2),v.cx|0,v.cy|0,THEME].join();
  const c=$('heroCv');if(heroK!==k||!heroC){heroC=document.createElement('canvas');heroC.width=W*dpr;heroC.height=H*dpr;drawVec(heroC.getContext('2d'),v.s*dpr,TX*dpr,TY*dpr,W*dpr,H*dpr,v.s);heroK=k}
  c.width=W*dpr;c.height=H*dpr;c.getContext('2d').drawImage(heroC,0,0);
- const used=[];$('heroPins').innerHTML=pins.map(({id,n,risk,a,p},i)=>{const X=p.x*v.s+TX,Y=p.y*v.s+TY,lw=Math.min(170,n.length*7.4+20),lx=Math.max(12+lw/2,Math.min(W-12-lw/2,X)),ok=Y>112&&Y<H-52&&!used.some(u=>Math.abs(u[0]-lx)<(u[2]+lw)/2+4&&Math.abs(u[1]-Y)<40);if(ok)used.push([lx,Y,lw]);
+ const used=[];$('heroPins').innerHTML=pins.map(({id,n,risk,a,p},i)=>{const X=p.x*v.s+TX,Y=p.y*v.s+TY,lw=Math.min(170,n.length*7.4+20),lx=Math.max(12+lw/2,Math.min(W-12-lw/2,X)),ok=Y>8&&Y<H-40&&!used.some(u=>Math.abs(u[0]-lx)<(u[2]+lw)/2+4&&Math.abs(u[1]-Y)<40);if(ok)used.push([lx,Y,lw]);
   return`<button class="hp ${risk?'risk':''}" style="left:${X}px;top:${Y}px;--i:${i}" data-a="${a}" data-id="${esc(id)}" aria-label="${esc(n)}"></button>${ok?`<span class="hl" style="left:${lx}px;top:${Y+17}px;--i:${i}">${esc(n)}</span>`:''}`}).join('')}

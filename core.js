@@ -8,7 +8,7 @@ const ARW={U:0,R:90,D:180,L:270};
 const arrows=c=>c.split('').map(x=>`<svg viewBox="0 0 24 24" style="transform:rotate(${ARW[x]}deg)"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`).join('');
 
 /* ---------- stato ---------- */
-const DEF={v:3,theme:'auto',misTab:'storia',misCat:'tutte',autoTab:'prendere',autoSet:'',done:{},side:{},plan:{},rev:{},found:{},req:{},cheat:{},chOpen:{},mapKinds:{},resume:'',plat:'ps',xcat:'storie',more:'trucchi',snd:true,hap:true,t:0};
+const DEF={v:3,theme:'auto',foto:{},misTab:'storia',misCat:'tutte',autoTab:'prendere',autoSet:'',done:{},side:{},plan:{},rev:{},found:{},req:{},cheat:{},chOpen:{},mapKinds:{},resume:'',plat:'ps',xcat:'storie',more:'trucchi',snd:true,hap:true,t:0};
 let S=JSON.parse(JSON.stringify(DEF));
 function load(d){const b=JSON.parse(JSON.stringify(DEF));if(d&&typeof d==='object')for(const k in b){if(d[k]!==undefined&&typeof d[k]===typeof b[k])b[k]=JSON.parse(JSON.stringify(d[k]))}S=b}
 try{load(JSON.parse(localStorage.getItem('leonida_state')||'null'))}catch(e){}
@@ -112,7 +112,7 @@ const nextPNR=()=>Object.keys(PNR).sort((a,b)=>a.localeCompare(b,undefined,{nume
 /* missioni extra, segreti e bottino in un unico elenco */
 const CATS=[...XCAT.filter(c=>c.k!=='attivita'),{k:'bottino',n:'Bottino',d:'Orologi di lusso, armi d’oro e casseforti con il loro codice.'},XCAT.find(c=>c.k==='attivita')];
 const ITEMS=SIDE.map(s=>Object.assign({},s));
-BOOSTS.forEach((b,i)=>{if(ITEMS.some(s=>s.boost===i))return;const q=QP.find(z=>z.b===i);ITEMS.push({id:'boost'+i,c:'segreti',g:'Potenziamento · '+b.stat,ch:0,boost:i,n:b.t,at:b.where,pl:q?q.t.split(':')[0]:''})});
+BOOSTS.forEach((b,i)=>{if(ITEMS.some(s=>s.boost===i))return;const q=QP.find(z=>z.b===i);ITEMS.push({id:'boost'+i,c:'segreti',g:'Potenziamento · '+b.stat,ch:i===8?3:0,boost:i,n:b.t,at:b.where,pl:q?q.t.split(':')[0]:''})});
 LOOT.forEach((l,i)=>{if(!l.ok)return;ITEMS.push({id:'loot'+i,c:'bottino',g:l.sub||'Bottino',ch:0,n:l.t,at:l.where+'. '+l.how,ptIds:l.pin?[l.pin]:[],pl:l.where})});
 SAFES.forEach((x,i)=>{if(!x[3])return;ITEMS.push({id:'safe'+i,c:'bottino',g:'Cassaforte · '+x[2],ch:0,n:x[0],code:x[1],at:x[5]||'',ptIds:x[4]||[],pl:x[2]})});
 const IT={};ITEMS.forEach(s=>IT[s.id]=s);
@@ -127,7 +127,7 @@ const solo=w=>w==='J'?'Solo Jason':'Solo Lucia';
 function tags(s,st){const f=fields(s),h=[];
  if(st==='lost')h.push(['','Persa']);
  if(st==='locked')h.push(['',`Dal capitolo ${s.ch+1}`]);
- if(f.until&&st!=='done'&&st!=='lost')h.push(['risk',`Si perde con ${mName(f.until)}`]);
+ if(f.until&&st!=='done'&&st!=='lost')h.push(['risk',`Si perde dopo ${PNRT[f.until]?PNRT[f.until].replace(/^del /,'il ').replace(/^della /,'la '):mName(f.until)}`]);
  if(f.timed&&st!=='done')h.push(['risk','A tempo']);
  if(f.who)h.push(['',solo(f.who)]);
  return h.length?`<div class="tags">${h.map(([c,t])=>`<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>`:''}
