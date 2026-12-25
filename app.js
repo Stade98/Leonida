@@ -6,7 +6,7 @@ const scr={};
 
 /* chiaro di giorno, scuro quando il telefono passa allo scuro */
 const mqD=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){THEME=S.theme==='auto'?(mqD.matches?'dark':'light'):S.theme;document.documentElement.dataset.theme=THEME;VST=PAL[THEME];vtc.clear();overC=null;setTimeout(overview,900);heroK='';
+function applyTheme(){THEME=S.theme==='auto'?(mqD.matches?'dark':'light'):S.theme;document.documentElement.dataset.theme=THEME;VST=PAL[THEME];overC=null;overT='';setTimeout(overview,900);heroK='';
  setSky(cur);drawMap();if(cur==='oggi')drawHero()}
 mqD.addEventListener('change',applyTheme);
 

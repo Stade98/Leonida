@@ -1,0 +1,5 @@
+I file di questa cartella sono una base di dati derivata da OpenGTAMap (https://opengtamap.org, github.com/mKenfenheuer/opengtamap-db),
+(c) contributori di OpenGTAMap, e sono distribuiti con la stessa licenza: Open Database License (ODbL) 1.0,
+https://opendatacommons.org/licenses/odbl/1-0/
+Fonti di base: GTA VI Map Tiles, map.gtadb.org (CC BY 4.0). Fondali bassi: Open GTA 6 Map, fbritoferreira/gta6 (CC BY 4.0).
+Si ricostruiscono con src/mappa.py e src/mappa_nomi.py.

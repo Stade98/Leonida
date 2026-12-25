@@ -151,7 +151,7 @@ function renderAltro(){const k=S.more;let h=head(MORE.find(m=>m[0]===k)[1],{back
   h+=sec('Suoni')+`<div class="list">${sw(S.snd,'snd','Suoni')}${sw(S.hap,'hap','Vibrazione')}</div>`;
   h+=sec('Apertura')+`<div class="list">${sw(S.intro,'intro','Animazione all\'avvio')}</div><div class="btns"><button class="btn soft" data-a="replay">Rivedi l'apertura</button></div><p class="foot top">Il suono è registrato in tre dimensioni: con le cuffie ti gira intorno.</p>`;
   h+=`<details class="tip old"><summary>Recupera i progressi del vecchio diario</summary><div class="btns"><button class="btn soft" data-a="seed">Recupera i progressi</button></div><textarea class="field" id="impT" aria-label="Codice dei progressi" placeholder="Oppure incolla qui un codice"></textarea><div class="btns"><button class="btn soft" data-a="import">Importa il codice</button></div></details>
-  <p class="foot">Mappa e punti: Open GTA 6 Map (fbritoferreira), licenza CC BY 4.0, ridisegnata. Contenuti dalle guide pubblicate online. Caratteri: Leonida, disegnato per questa app, e Familjen Grotesk (OFL). Simboli Phosphor (MIT). Progetto personale, non affiliato a Rockstar Games.</p>`}
+  <p class="foot">Mappa: © contributori di OpenGTAMap (opengtamap.org), licenza ODbL 1.0, con riquadri GTA VI Map Tiles di map.gtadb.org (CC BY 4.0). Punti e fondali: Open GTA 6 Map (fbritoferreira), CC BY 4.0. Tutto ridisegnato. Contenuti dalle guide pubblicate online. Caratteri: Leonida, disegnato per questa app, e Familjen Grotesk (OFL). Simboli Phosphor (MIT). Progetto personale, non affiliato a Rockstar Games.</p>`}
  $('v-altro').innerHTML=h}
 
 /* ---------- cerca ovunque ---------- */
