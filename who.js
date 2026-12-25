@@ -103,10 +103,10 @@ const CARD={'standout-vehicle-025':['#e07a2c','Pick-up arancione da fuoristrada'
 const metAt=id=>PEOPLE[id][3];
 function met(id){const k=metAt(id);if(k[0]==='c')return chStarted(+k[1]);if(S.done[k])return true;const n=nextKey();if(n===k)return true;const [c,i]=k.split('.').map(Number),[a,b]=(n||'9.0').split('.').map(Number);return a>c||(a===c&&b>i)}
 const pName=id=>PEOPLE[id][0];
-const HUES=['#ff9b80','#ffcf5c','#6fd6c6','#86bfff','#bda6ff','#bfdc66','#ff9fc4','#e8c79a'];
+const HUES=['#ff8a6b','#ffcf6b','#4fd1c0','#8fb8ff','#c9a6ff','#ff86b4','#b9de7c','#f4b48a'];
 /* i colori girano in ordine: chi compare vicino non ha mai lo stesso */
 const PORD=Object.keys(PEOPLE),hue=id=>HUES[(PORD.indexOf(id)*3+1)%8];
-const face=(id,c='')=>{const f=S.foto[id];return`<span class="face ${c}" style="background-color:${hue(id)}${f?`;background-image:url(${f})`:''}">${f?'':esc(pName(id).replace(/^(Dr\.|Real|Papa|Pilot|Mother) /,'').slice(0,2))}</span>`};
+const face=(id,c='')=>{const f=S.foto[id];return`<span class="face ${c}" style="background-color:${hue(id)}${f?`;background-image:url(${f})`:''}">${f?'':`<svg viewBox="0 0 256 256" aria-hidden="true">${EMB[id]||ICO.persone}</svg>`}</span>`};
 /* titolo che si capisce da solo; il nome del gioco resta nella scheda */
 const mTitle=k=>STO[k]?STO[k][0]:mName(k);
 const mWho=k=>STO[k]?STO[k][1]:[];

@@ -8,7 +8,7 @@ const ARW={U:0,R:90,D:180,L:270};
 const arrows=c=>c.split('').map(x=>`<svg viewBox="0 0 24 24" style="transform:rotate(${ARW[x]}deg)"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`).join('');
 
 /* ---------- stato ---------- */
-const DEF={v:3,theme:'auto',foto:{},misTab:'storia',misCat:'tutte',autoTab:'prendere',autoSet:'',done:{},side:{},plan:{},rev:{},found:{},req:{},cheat:{},chOpen:{},mapKinds:{},resume:'',plat:'ps',xcat:'storie',more:'trucchi',snd:true,hap:true,t:0};
+const DEF={v:3,theme:'auto',foto:{},intro:true,misTab:'storia',misCat:'tutte',autoTab:'prendere',autoSet:'',done:{},side:{},plan:{},rev:{},found:{},req:{},cheat:{},chOpen:{},mapKinds:{},resume:'',plat:'ps',xcat:'storie',more:'trucchi',snd:true,hap:true,t:0};
 let S=JSON.parse(JSON.stringify(DEF));
 function load(d){const b=JSON.parse(JSON.stringify(DEF));if(d&&typeof d==='object')for(const k in b){if(d[k]!==undefined&&typeof d[k]===typeof b[k])b[k]=JSON.parse(JSON.stringify(d[k]))}S=b}
 try{load(JSON.parse(localStorage.getItem('leonida_state')||'null'))}catch(e){}

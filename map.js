@@ -18,10 +18,10 @@ function ctxFromView(v){
 
 /* disegno vettoriale a tasselli */
 const PAL={
- light:{water:'#a9d0dc',shallow:'#c3e0e6',land:'#f4eef2',shore:'#ffffff',park:'#d3e3c8',sand:'#f3e3cb',urban:'#e9e1e9',paved:'#ded5df',building:'#d7cdd9',bstroke:'#c6bbca',casing:'#d3c8d4',road:'#ffffff',hw:'#f5cf92',rail:'#b9aebd',halo:'rgba(255,255,255,.92)',place:'#1c1830',area:'#5c5470',pin:'#ffffff',pill:'rgba(255,255,255,.96)',pillT:'#1c1830',plan:'#cf2f6c',found:'#c9bfcc',on:'#ffffff',
-  st:{risk:'#b4450f',open:'#24507a',locked:'#8f869e',done:'#2f7d53',lost:'#c4bbc8'}},
- dark:{water:'#12263d',shallow:'#17314c',land:'#322c49',shore:'#5a517c',park:'#2b4146',sand:'#4a3f55',urban:'#3a3354',paved:'#403960',building:'#4b4369',bstroke:'#5b527d',casing:'#262138',road:'#6d6490',hw:'#b98f58',rail:'#6a618a',halo:'rgba(17,15,28,.9)',place:'#f3eef6',area:'#b9b0cd',pin:'#110f1c',pill:'rgba(28,25,41,.96)',pillT:'#f3eef6',plan:'#ff7aa8',found:'#5d5673',on:'#110f1c',
-  st:{risk:'#ffa066',open:'#8fc1ee',locked:'#857c9d',done:'#6fcf97',lost:'#5d5673'}}};
+ light:{water:'#7fcbc9',shallow:'#a4dcd5',land:'#fdeae6',shore:'#fff7f2',park:'#c9e2bd',sand:'#ffe0b8',urban:'#f7dcdc',paved:'#f0cfd3',building:'#eac3ca',bstroke:'#dbadb8',casing:'#e6bcc4',road:'#fffaf7',hw:'#ff9f7d',rail:'#c79aa9',halo:'rgba(255,247,243,.94)',place:'#2a0f2e',area:'#7a3f63',pin:'#fff6f3',pill:'rgba(255,246,243,.97)',pillT:'#2a0f2e',plan:'#d11f62',found:'#dcbcc4',on:'#ffffff',
+  st:{risk:'#b5470b',open:'#0b6780',locked:'#9a7c92',done:'#0d7f78',lost:'#d3b7c1'}},
+ dark:{water:'#0e2a3a',shallow:'#13394a',land:'#2b1839',shore:'#6d3a72',park:'#1f4043',sand:'#54344a',urban:'#351e45',paved:'#3d234e',building:'#4c2c5c',bstroke:'#633a72',casing:'#1d0f29',road:'#7a4a84',hw:'#ff8f6b',rail:'#7b5488',halo:'rgba(22,13,29,.92)',place:'#fbeaf0',area:'#d6a9cb',pin:'#160d1d',pill:'rgba(36,22,48,.97)',pillT:'#fbeaf0',plan:'#ff5c97',found:'#5d4068',on:'#160d1d',
+  st:{risk:'#ffab5e',open:'#7fd6e6',locked:'#8f7399',done:'#3fd0b8',lost:'#5d4068'}}};
 let VST=PAL.light;
 function drawVec(g,s,TX,TY,W,H,ls){const x0=-TX/s,y0=-TY/s,x1=(W-TX)/s,y1=(H-TY)/s,vis=e=>!(e.b[2]<x0||e.b[0]>x1||e.b[3]<y0||e.b[1]>y1);
  const path=(r,cl)=>{g.moveTo(r[0]*s+TX,r[1]*s+TY);for(let i=2;i<r.length;i+=2)g.lineTo(r[i]*s+TX,r[i+1]*s+TY);if(cl)g.closePath()};
@@ -49,7 +49,7 @@ function paint(){const c=$('mapCv');if(!c||cur!=='mappa')return;const g=c.getCon
  // quartieri e nomi
  const labels=[];if(s<2.4)MD.districts.forEach(d=>labels.push([d.n.toUpperCase(),d.x,d.y,'d']));else if(s<9)MD.hoods.forEach(h=>labels.push([h.n.toUpperCase(),h.x,h.y,'h']));else MD.places.forEach(p=>labels.push([p[0],p[1],p[2],'p']));
  const used=[];labels.forEach(([t,x,y,k])=>{const X=x*s+MV.tx,Y=y*s+MV.ty;if(X<-80||Y<-20||X>MV.w+80||Y>MV.h+20)return;
-  g.font=k==='p'?'500 12px "Instrument Sans",sans-serif':`700 ${k==='d'?13:12}px "Barlow Condensed",sans-serif`;if('letterSpacing' in g)g.letterSpacing=k==='p'?'0px':'1.5px';
+  g.font=k==='p'?'500 12px Familjen,sans-serif':`400 ${k==='d'?16:14}px Leonida,sans-serif`;if('letterSpacing' in g)g.letterSpacing=k==='p'?'0px':'1.5px';
   const w=g.measureText(t).width/2+4;if(used.some(u=>Math.abs(u[0]-X)<u[2]+w&&Math.abs(u[1]-Y)<15))return;used.push([X,Y,w]);
   g.lineWidth=3.5;g.strokeStyle=VST.halo;g.strokeText(t,X,Y);g.fillStyle=k==='p'?VST.place:VST.area;g.fillText(t,X,Y)});
  if('letterSpacing' in g)g.letterSpacing='0px';
@@ -69,8 +69,8 @@ function paint(){const c=$('mapCv');if(!c||cur!=='mappa')return;const g=c.getCon
    if(p.r){g.beginPath();g.arc(X,Y,p.r*s,0,7);g.fillStyle=col+'1f';g.fill();g.setLineDash([6,5]);g.lineWidth=1.6;g.strokeStyle=col;g.stroke();g.setLineDash([])}
    const R=(foc?15:st==='done'||st==='lost'?9:12)*gq;if(foc)pulse(X,Y,R+3,col);g.beginPath();g.arc(X,Y+1.5,R+2.5,0,7);g.fillStyle='rgba(27,34,51,.18)';g.fill();g.beginPath();g.arc(X,Y,R+2.5,0,7);g.fillStyle=VST.pin;g.fill();g.beginPath();g.arc(X,Y,R,0,7);g.fillStyle=col;g.fill();
    if(pl){g.beginPath();g.arc(X,Y,R+6,0,7);g.lineWidth=2.5;g.strokeStyle=VST.plan;g.stroke()}
-   g.fillStyle=VST.on;g.font=`700 ${R>11?13:11}px "Instrument Sans",sans-serif`;if(st==='done'){g.beginPath();g.moveTo(X-3.6,Y+.4);g.lineTo(X-.9,Y+3.2);g.lineTo(X+4,Y-3);g.lineWidth=2.2;g.lineCap='round';g.strokeStyle=VST.on;g.stroke()}else g.fillText(p.stop?p.stop.n:st==='risk'?'!':'',X,Y+.5);
-   if(gq>.7&&(foc||s>1.7||st==='risk'||pins.length<=6)){g.globalAlpha=Math.min(1,(gq-.7)*4);const lab=veiled(p.item)?'Missione futura':iTitle(p.item);g.font='600 12.5px "Instrument Sans",sans-serif';const w=g.measureText(lab).width+16,ly=Y-R-17;if(!lu.some(u=>Math.abs(u[0]-X)<(u[2]+w)/2+2&&Math.abs(u[1]-ly)<24)){lu.push([X,ly,w]);g.fillStyle=VST.pill;g.beginPath();if(g.roundRect)g.roundRect(X-w/2,ly-11,w,22,11);else g.rect(X-w/2,ly-11,w,22);g.fill();g.fillStyle=VST.pillT;g.fillText(lab,X,ly+.5)}g.globalAlpha=1}
+   g.fillStyle=VST.on;g.font=`700 ${R>11?13:11}px Familjen,sans-serif`;if(st==='done'){g.beginPath();g.moveTo(X-3.6,Y+.4);g.lineTo(X-.9,Y+3.2);g.lineTo(X+4,Y-3);g.lineWidth=2.2;g.lineCap='round';g.strokeStyle=VST.on;g.stroke()}else g.fillText(p.stop?p.stop.n:st==='risk'?'!':'',X,Y+.5);
+   if(gq>.7&&(foc||s>1.7||st==='risk'||pins.length<=6)){g.globalAlpha=Math.min(1,(gq-.7)*4);const lab=veiled(p.item)?'Missione futura':iTitle(p.item);g.font='600 12.5px Familjen,sans-serif';const w=g.measureText(lab).width+16,ly=Y-R-17;if(!lu.some(u=>Math.abs(u[0]-X)<(u[2]+w)/2+2&&Math.abs(u[1]-ly)<24)){lu.push([X,ly,w]);g.fillStyle=VST.pill;g.beginPath();if(g.roundRect)g.roundRect(X-w/2,ly-11,w,22,11);else g.rect(X-w/2,ly-11,w,22);g.fill();g.fillStyle=VST.pillT;g.fillText(lab,X,ly+.5)}g.globalAlpha=1}
    MV.hits.push([X,Y,{pin:p},R+6])})}
  g.textBaseline='alphabetic'}
 
@@ -155,7 +155,7 @@ function search(q){const R=query(q),words=R.words,items=R.items.filter(s=>pinsFo
 
 /* ritaglio di mappa dentro le schede */
 function drawMini(fresh){document.querySelectorAll('.mini canvas').forEach(c=>{if(!MD||!VEC)return;const W=c.clientWidth,H=c.clientHeight,d=Math.min(2,devicePixelRatio||1),x=+c.dataset.x,y=+c.dataset.y,r=+c.dataset.r,s=1.7,TX=W/2-x*s,TY=H*.46-y*s;if(!W)return;c.width=W*d;c.height=H*d;const g=c.getContext('2d');drawVec(g,s*d,TX*d,TY*d,W*d,H*d,s);g.setTransform(d,0,0,d,0,0);
-  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const u=[[W/2,H*.46,26]];[...MD.districts,...MD.hoods].forEach(h=>{const X=h.x*s+TX,Y=h.y*s+TY;g.font='600 13px "Instrument Sans",sans-serif';const w=g.measureText(h.n).width/2;if(X-w<6||X+w>W-6||Y<12||Y>H-14||u.some(q=>Math.abs(q[0]-X)<q[2]+w+4&&Math.abs(q[1]-Y)<19))return;u.push([X,Y,w]);g.lineWidth=3.5;g.strokeStyle=VST.halo;g.strokeText(h.n,X,Y);g.fillStyle=VST.place;g.fillText(h.n,X,Y)});
+  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const u=[[W/2,H*.46,26]];[...MD.districts,...MD.hoods].forEach(h=>{const X=h.x*s+TX,Y=h.y*s+TY;g.font='600 13px Familjen,sans-serif';const w=g.measureText(h.n).width/2;if(X-w<6||X+w>W-6||Y<12||Y>H-14||u.some(q=>Math.abs(q[0]-X)<q[2]+w+4&&Math.abs(q[1]-Y)<19))return;u.push([X,Y,w]);g.lineWidth=3.5;g.strokeStyle=VST.halo;g.strokeText(h.n,X,Y);g.fillStyle=VST.place;g.fillText(h.n,X,Y)});
   const X=W/2,Y=H*.46;if(r){g.beginPath();g.arc(X,Y,Math.max(14,r*s),0,7);g.fillStyle=VST.plan+'33';g.fill()}g.beginPath();g.arc(X,Y,11,0,7);g.fillStyle=VST.pin;g.fill();g.beginPath();g.arc(X,Y,8,0,7);g.fillStyle=VST.plan;g.fill();if(fresh)anim(c,[{opacity:0,transform:'scale(1.16)'},{opacity:1,transform:'none'}],{duration:560,delay:60})})}
 
 /* anteprima viva: il pezzo di Leonida dove si trovano le cose da fare */

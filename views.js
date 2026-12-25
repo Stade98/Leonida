@@ -1,36 +1,15 @@
 /* Schermate. Cinque schede: Oggi, Missioni, Mappa, Persone, Raccolta. Il resto sta nel menu. */
-const ICO={
- oggi:'<path d="M12 21s7-6.1 7-11.4A7 7 0 0 0 5 9.6C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.5"/>',
- missioni:'<path d="M9.5 6H20M9.5 12H20M9.5 18H20"/><path d="m3.5 6 1.3 1.3L7 4.9M3.5 12l1.3 1.3L7 10.9M3.5 18l1.3 1.3L7 16.9"/>',
- mappa:'<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
- raccolta:'<path d="M4 4.5h16V9H4zM5.5 9v10.5h13V9M10 13h4"/>',
- persone:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 19.5c.6-3.5 3-5.3 6.5-5.3s5.9 1.8 6.5 5.3M15.5 5.4a3.5 3.5 0 0 1 0 6.2M18 14.8c2 .7 3.2 2.3 3.5 4.7"/>',
- foto:'<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
- mappin:'<path d="M12 21s7-6.1 7-11.4A7 7 0 0 0 5 9.6C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.5"/>',
- storie:'<path d="M5 5h14v10H9l-4 4z"/>',lavori:'<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6h6v2"/>',commissioni:'<path d="M6 8h12l-1 11H7z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
- search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
- menu:'<path d="M4 7.5h16M4 12h16M4 16.5h16"/>',
- back:'<path d="M14.5 5 8 12l6.5 7"/>',
- next:'<path d="M9.5 5 16 12l-6.5 7"/>',
- x:'<path d="M6 6l12 12M18 6 6 18"/>',
- auto:'<path d="M3.5 16.5v-4l2-5.5h13l2 5.5v4zM3.5 12.5h17M6 16.5V19M18 16.5V19M7 14.5h1.5M15.5 14.5H17"/>',
- poten:'<path d="M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z"/>',
- segreti:'<circle cx="8" cy="12" r="4"/><path d="M12 12h8.5M17 12v3.5"/>',
- bottino:'<rect x="4" y="4.5" width="16" height="14" rx="2"/><circle cx="12" cy="11.5" r="3"/><path d="M12 8.5v1M7 18.5V21M17 18.5V21"/>',
- attivita:'<path d="M6 21V4h11.5L15 8.5 17.5 13H6"/>',
- comandi:'<path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.6 3a2.3 2.3 0 0 1-4.1 1L15 15H9l-1.7 2a2.3 2.3 0 0 1-4.1-1l-.6-3a5 5 0 0 1 4.9-6zM8 9.5v3M6.5 11h3M15.5 11h1.5"/>',
- trucchi:'<path d="M12 3.5 14 10l6.5 2-6.5 2-2 6.5L10 14l-6.5-2L10 10z"/>',
- cento:'<path d="M4 20V10M10 20V4M16 20v-7M20.5 20h-18"/>',
- account:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>',
- list:'<path d="M7 3.5h10V21l-5-4-5 4z"/>'};
-const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 256 256" aria-hidden="true">${ICO[k]}</svg>`;
 const TOOLS=()=>`<div class="tools"><button class="ib" data-a="find" aria-label="Cerca">${ic('search')}</button><button class="ib" data-a="menu" aria-label="Comandi, trucchi e impostazioni">${ic('menu')}</button></div>`;
-const head=(t,o={})=>`<header class="head">${o.back?`<button class="back" data-a="${o.back[0]}">${ic('back')}${esc(o.back[1])}</button>`:''}<div class="hr"><h1>${esc(t)}</h1>${o.back?'':TOOLS()}</div>${o.p?`<p>${o.p}</p>`:''}</header>`;
+/* parola che fa da skyline, per i titoli lunghi se ne usa una sola */
+const TWORD={'Casseforti e bottino':'Bottino','Impostazioni':'Opzioni'};
+const head=(t,o={})=>{const w=TWORD[t]||(/^[\wÀ]{1,13}$/.test(t)?t:null);return`<header class="head ${w?'':'flat'}"><div class="hr">${o.back?`<button class="back" data-a="${o.back[0]}">${ic('back')}${esc(o.back[1])}</button>`:'<span></span>'}${TOOLS()}</div>${w?tower(w,t):`<h1>${esc(t)}</h1>`}</header>${o.p?`<p class="lead">${o.p}</p>`:''}`};
 const seg=(a,on,act)=>`<div class="seg">${a.map(([k,n])=>`<button class="${k===on?'on':''}" aria-pressed="${k===on}" data-a="${act}" data-k="${esc(k)}">${esc(n)}</button>`).join('')}</div>`;
 const sec=(t,aside='',note='')=>`<div class="sechead"><h2>${esc(t)}</h2>${aside}</div>${note}`;
 const codeBox=c=>`<div class="codebox"><span>Codice</span><b class="num">${esc(c)}</b></div>`;
 const chk=(id,done,plan,a,lab,attr='id')=>`<button class="chk ${done?'on':''} ${plan&&!done?'plan':''} ${lastT===id?'pop':''}" aria-pressed="${!!done}" aria-label="${esc(lab)}" data-a="${a}" data-${attr}="${esc(id)}"><i></i></button>`;
-const tile=(k,c='')=>`<span class="face tile" ${c?`style="background:${c};color:#fff"`:''}>${ic(k)}</span>`;
+const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255};
+const tile=(k,c='')=>`<span class="face tile" ${c?`style="background:${c};color:${lum(c)>.45?'#2a0f2e':'#fff'}"`:''}>${ic(k)}</span>`;
 const faces=(w,k,c)=>w&&w.length?`<span class="fs ${w.length>1?'two':''}">${w.slice(0,2).map(id=>face(id)).join('')}</span>`:tile(k||'mappin',c);
 const line=(o)=>`<div class="row ${o.done?'done':''} ${o.next?'next':''}"><button class="main" data-a="${o.open}" data-${o.attr||'id'}="${esc(o.id)}">${o.veil?tile('segreti'):faces(o.who,o.icon,o.color)}<span class="tx"><span class="t">${esc(o.t)}</span>${o.s?`<span class="s">${esc(o.s)}</span>`:''}${o.w?`<span class="s risk">${esc(o.w)}</span>`:''}</span></button>${chk(o.id,o.done,o.plan,o.check,(o.done?'Fatta: ':'Segna fatta: ')+o.t,o.attr)}</div>`;
 const whoLine=w=>w.map(id=>w.length>1?pName(id):`${pName(id)}, ${PEOPLE[id][1]}`).join(' e ');
@@ -73,7 +52,7 @@ function renderMissioni(){let h=head('Missioni')+seg([['storia','Storia'],['seco
  h+=S.misTab==='storia'?storia():secondarie();$('v-missioni').innerHTML=h}
 function storia(){const nk=nextKey(),cc=curCh();let h='';
  CH.forEach((ch,c)=>{const n=chDone(c),tot=ch.m.length,open=S.chOpen[c]!==undefined?S.chOpen[c]:c===cc;
-  h+=`<section class="chap ${open?'open':''}"><button class="chaph" aria-expanded="${open}" data-a="chtog" data-c="${c}"><span><b>${c+1}. ${esc(chStarted(c)?ch.name:'Capitolo futuro')}</b><em class="num">${n===tot?'Completato':n?`${n} su ${tot}`:`${tot} missioni`}</em></span>${ic('next','turn')}</button>`;
+  h+=`<section class="chap ${open?'open':''}"><button class="chaph" aria-expanded="${open}" data-a="chtog" data-c="${c}"><u class="num">${c+1}</u><span><b>${esc(chStarted(c)?ch.name:'Capitolo futuro')}</b><em class="num">${n===tot?'Completato':n?`${n} su ${tot}`:`${tot} missioni`}</em></span>${ic('next','turn')}</button>`;
   if(open){const row=(m,i)=>{const k=c+'.'+i,d=!!S.done[k],nx=k===nk,f=!d&&!nx&&!S.rev['m'+k],pnr=PNR[k]&&!d;return line({id:k,attr:'k',done:d,next:nx,check:'mdone',open:'mopen',t:f?'Missione futura':mTitle(k),veil:f,who:f?[]:mWho(k),icon:'missioni',s:f?'Tocca per scoprirla':mWho(k).length?mWho(k).map(pName).join(' e '):'',w:pnr?'Dopo questa non si torna indietro':''})};
    const all=ch.m.map((m,i)=>[m,i]),D=all.filter(([,i])=>S.done[c+'.'+i]),F=all.filter(([,i])=>!S.done[c+'.'+i]);
    if(D.length&&F.length)h+=`<button class="more" data-a="showd" data-c="${c}">${showDone[c]?'Nascondi le missioni fatte':`Mostra le ${D.length} fatte`}</button>`;
@@ -95,8 +74,8 @@ const RACC=[
  {k:'bottino',n:'Casseforti e bottino',d:'Armi uniche, orologi e casseforti con il codice',items:()=>ITEMS.filter(s=>s.c==='bottino')},
  {k:'attivita',n:'Attività',d:'Gare, collezionabili e passatempi sulla mappa'}];
 function renderRaccolta(){if((!racc||racc==='auto'||racc==='attivita')&&!MD){$('v-raccolta').innerHTML=head('Raccolta')+`<p class="empty">Carico i dati della mappa…</p>`;loadMap().then(()=>{if(cur==='raccolta')renderRaccolta()});return}
- if(!racc){$('v-raccolta').innerHTML=head('Raccolta')+`<div class="big">${RACC.map(r=>{let f,t;if(r.k==='auto'){const c=CARDS();f=c.filter(x=>S.found[x.pt]).length;t=c.length}else if(r.k==='attivita'){const ks=new Set(XACT.map(z=>MD.kinds.findIndex(k=>k.k===z[0]))),p=MD.pts.filter(p=>ks.has(p[1]));f=p.filter(p=>S.found[p[0]]).length;t=p.length}else{const i=r.items();f=i.filter(s=>S.side[s.id]).length;t=i.length}
-  return`<button data-a="racc" data-k="${r.k}">${ic(r.k)}<span><b>${r.n}</b><em>${r.d}</em></span><i class="num">${f} su ${t}</i></button>`}).join('')}</div>`;return}
+ if(!racc){$('v-raccolta').innerHTML=head('Raccolta')+`<div class="big fasce">${RACC.map(r=>{let f,t;if(r.k==='auto'){const c=CARDS();f=c.filter(x=>S.found[x.pt]).length;t=c.length}else if(r.k==='attivita'){const ks=new Set(XACT.map(z=>MD.kinds.findIndex(k=>k.k===z[0]))),p=MD.pts.filter(p=>ks.has(p[1]));f=p.filter(p=>S.found[p[0]]).length;t=p.length}else{const i=r.items();f=i.filter(s=>S.side[s.id]).length;t=i.length}
+  return`<button data-a="racc" data-k="${r.k}">${ic(r.k)}<span><b>${r.n}</b><em>${r.d}</em></span><i class="num">${f}<small>su ${t}</small></i></button>`}).join('')}</div>`;return}
  const r=RACC.find(x=>x.k===racc),mapb=racc==='auto'||racc==='attivita'?'':`<button class="golink" data-a="tomap"><span>Vedi tutto sulla mappa</span>${ic('next')}</button>`;
  let h=head(r.n,{back:['raccback','Raccolta'],p:racc==='bottino'?'Gli orologi di lusso si indossano, non si vendono: né ricettatori né banchi dei pegni li comprano.':''});
  if(racc==='auto')h+=auto();else if(racc==='attivita')h+=`<div class="list">${XACT.map(([kk,n])=>{const ki=MD.kinds.findIndex(z=>z.k===kk);if(ki<0)return'';const p=MD.pts.filter(p=>p[1]===ki);return`<div class="row"><button class="main" data-a="kmap" data-k="${kk}"><span class="t">${esc(n)}</span></button><span class="r num">${p.filter(p=>S.found[p[0]]).length} su ${p.length}</span></div>`}).join('')}</div>`;
@@ -170,8 +149,9 @@ function renderAltro(){const k=S.more;let h=head(MORE.find(m=>m[0]===k)[1],{back
   else h+=`<p>Accedi con l'account di Plancia per avere gli stessi progressi su telefono e computer.</p><input class="field" id="lgE" type="email" autocomplete="email" aria-label="Email" placeholder="Email"><input class="field" id="lgP" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password">${a.msg?`<p class="warn">${esc(a.msg)}</p>`:''}<div class="btns"><button class="btn" data-a="login">Accedi</button></div>`;
   h+=sec('Aspetto')+seg([['auto','Automatico'],['light','Chiaro'],['dark','Scuro']],S.theme,'theme').replace('seg','seg two');
   h+=sec('Suoni')+`<div class="list">${sw(S.snd,'snd','Suoni')}${sw(S.hap,'hap','Vibrazione')}</div>`;
+  h+=sec('Apertura')+`<div class="list">${sw(S.intro,'intro','Animazione all\'avvio')}</div><div class="btns"><button class="btn soft" data-a="replay">Rivedi l'apertura</button></div><p class="foot top">Il suono è registrato in tre dimensioni: con le cuffie ti gira intorno.</p>`;
   h+=`<details class="tip old"><summary>Recupera i progressi del vecchio diario</summary><div class="btns"><button class="btn soft" data-a="seed">Recupera i progressi</button></div><textarea class="field" id="impT" aria-label="Codice dei progressi" placeholder="Oppure incolla qui un codice"></textarea><div class="btns"><button class="btn soft" data-a="import">Importa il codice</button></div></details>
-  <p class="foot">Mappa e punti: Open GTA 6 Map (fbritoferreira), licenza CC BY 4.0, ridisegnata. Contenuti dalle guide pubblicate online. Progetto personale, non affiliato a Rockstar Games.</p>`}
+  <p class="foot">Mappa e punti: Open GTA 6 Map (fbritoferreira), licenza CC BY 4.0, ridisegnata. Contenuti dalle guide pubblicate online. Caratteri: Leonida, disegnato per questa app, e Familjen Grotesk (OFL). Simboli Phosphor (MIT). Progetto personale, non affiliato a Rockstar Games.</p>`}
  $('v-altro').innerHTML=h}
 
 /* ---------- cerca ovunque ---------- */
